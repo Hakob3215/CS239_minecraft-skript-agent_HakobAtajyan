@@ -17,7 +17,7 @@ load_dotenv()
 # Set to True for near-instant execution (gemini-3.1-flash-lite)
 # Set to False for deep reasoning / high-fidelity syntax (gemini-3.8-flash)
 # ==============================================================================
-USE_FLASH_LITE = True
+USE_FLASH_LITE = False
 
 SWE_MODEL = os.getenv(
     "SWE_MODEL",
