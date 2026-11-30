@@ -1,44 +1,10 @@
 # Minecraft Skript Agent
 
-Minecraft Skript Agent is a multi-agent software engineering system for Minecraft PaperMC servers using the Skript plugin.
+Minecraft Skript Agent is a tool-calling multi-agent software engineering system for PaperMC servers running the Skript plugin.
 
-Players can submit requests through Minecraft chat using:
+Players or automated test harnesses can submit requests using `!create`, `!update`, or `!fix` either **in-game via Minecraft chat** or **headlessly via the CLI / Python runner**.
 
-```text
-!create ...
-!update ...
-!fix ...
-```
-
-The application interprets the request, identifies the relevant Skript file, retrieves Skript documentation, generates or repairs Skript code, validates the change, reloads it through Minecraft RCON, and reports the result back in-game.
-
----
-
-## Phase 1 Deliverables
-
-| Rubric Deliverable | Repository Location | Description |
-| :--- | :--- | :--- |
-| **Demo Video** | [YouTube (5 min)](https://www.youtube.com/watch?v=Kr84olc-k2k) | Video demo of functionality + overall architecture. |
-| **Application Overview** | `submission/requirements/minecraft-skript-agent/app.md` | Core purpose, live server architecture, and supported in-game commands. |
-| **System Policies** | `submission/requirements/minecraft-skript-agent/policy.md` | Application policies covering sandboxing, command blacklists, and compiler gates. |
-| **Tool Manifest** | `submission/requirements/minecraft-skript-agent/tools.md` | Signatures, inputs, and outputs for all FTS5, RCON, file, and broadcast tools. |
-| **Agent Prompts** | `submission/requirements/minecraft-skript-agent/agents/` | System prompts and tool allocations for Secretary, SWE, and Reviewer agents. |
-| **Example Episodes** | `submission/requirements/minecraft-skript-agent/episodes/` | Documented walkthroughs of feature creation, syntax repair, and retry bounds. |
-| **Requirements** | `submission/requirements/minecraft-skript-agent/requirements.md` | Functional specifications and explicit negative constraints. |
-| **Phase 1 Source** | `src/agent_system/` | Multi-agent LangGraph application code. |
-| **Unit Tests** | `tests/` | 11 offline test cases verifying mocked RCON, safety checks, and graph transitions. |
-| **Execution Traces** | `src/traces/` | Complete JSON execution traces from live runs on PaperMC. |
-| **Trace Explanations** | `src/traces/README.md` | Scenario breakdown detailing live compiler errors and trace outcomes. |
-
----
-
-## System Overview
-
-The system coordinates three specialized agents:
-
-1. **Secretary Agent** — Routes the request, selects the target file or directory, identifies relevant Skript events, and loads workspace context.
-2. **SWE Agent** — Generates or repairs Skript source code using a Gemini model and the local Skript documentation database.
-3. **Reviewer Agent** — Validates file safety, applies mutations, reloads scripts through RCON, performs semantic review, broadcasts usage instructions, and records execution traces.
+The system coordinates three specialized LLM agents (`secretary`, `swe`, and `reviewer`) communicating via `send_message` and acting through a shared Python tool boundary ([agent_system/src/agent_system/tools.py](agent_system/src/agent_system/tools.py)), guided by the natural-language policies in [policy.md](policy.md).
 
 ---
 
@@ -46,480 +12,163 @@ The system coordinates three specialized agents:
 
 ```text
 minecraft-skript-agent/
-├── README.md                         # This file
+├── README.md                         # Project documentation
+├── policy.md                         # Natural-language policies (P1–P18)
 ├── LICENSE                           # Project license
 │
-├── agent_system/                     # Canonical application project
-│   ├── .env                          # Local credentials; not committed or submitted
-│   ├── pyproject.toml                # Python project configuration and dependencies
-│   ├── uv.lock                       # Locked dependency versions
-│   ├── start.ps1                     # Windows combined launcher
+├── agent_system/                     # Canonical Python application
+│   ├── .env.example                  # Environment variable template
+│   ├── .env                          # Local credentials (untracked)
+│   ├── pyproject.toml                # Python configuration and dependencies
+│   ├── uv.lock                       # Locked dependency tree
+│   ├── start.ps1                     # Windows combined launcher (PaperMC + daemon)
 │   ├── start.sh                      # Linux/macOS/Git Bash combined launcher
 │   │
-│   ├── data/                         # Documentation and event data
+│   ├── data/
 │   │   ├── docs.json                 # Source Skript documentation
 │   │   ├── event_manifest.json       # Skript event catalog
 │   │   └── skript_knowledge.db       # SQLite FTS5 documentation database
 │   │
-│   ├── src/agent_system/             # Python application package
+│   ├── src/agent_system/
 │   │   ├── agents/
-│   │   │   ├── secretary.py          # Secretary Agent
-│   │   │   ├── swe.py                # SWE/code-generation Agent
-│   │   │   └── reviewer.py           # Safety, compilation, and review Agent
-│   │   │
+│   │   │   ├── base.py               # Shared tool-calling loop and policy prompt injection
+│   │   │   ├── secretary.py          # Request triage & player role checking
+│   │   │   ├── swe.py                # Skript doc search & draft synthesis
+│   │   │   └── reviewer.py           # Draft inspection, disk write, RCON reload & broadcast
 │   │   ├── bridge/
-│   │   │   ├── log_tailer.py         # Minecraft log watcher and chat parser
-│   │   │   └── rcon_client.py        # Minecraft RCON client
-│   │   │
+│   │   │   ├── log_tailer.py         # PaperMC latest.log watcher & chat trigger parser
+│   │   │   └── rcon_client.py        # Async Source RCON client
 │   │   ├── db/
-│   │   │   ├── ingest.py             # Builds the event manifest and SQLite database
-│   │   │   └── retriever.py          # Searches Skript documentation using FTS5
-│   │   │
-│   │   ├── graph.py                  # LangGraph workflow and retry routing
-│   │   ├── main.py                   # Main daemon entry point and trace logging
-│   │   ├── paths.py                  # Project, server, data, log, and script paths
-│   │   └── state.py                  # AgentState and FileMutation schemas
+│   │   │   ├── ingest.py             # Builds event_manifest.json and skript_knowledge.db
+│   │   │   └── retriever.py          # SQLite FTS5 BM25 documentation retriever
+│   │   ├── graph.py                  # Dynamic multi-agent LangGraph routing
+│   │   ├── main.py                   # Live daemon, headless CLI, and run_request() entry point
+│   │   ├── paths.py                  # Repo, server, policy, ops.json, and script paths
+│   │   ├── state.py                  # AgentState, DraftRecord, ScriptSafetyMetrics schemas
+│   │   └── tools.py                  # Shared tool boundaries and static Skript metrics
 │   │
 │   ├── tests/
-│   │   └── test_agent_system.py      # Offline unit test suite
+│   │   └── test_agent_system.py      # Offline unit test suite (16 tests)
 │   │
 │   └── traces/
-│       ├── README.md                 # Explanation of verified execution traces
-│       └── *.json                    # Recorded execution traces
+│       ├── README.md                 # Trace format overview
+│       └── *.json                    # Recorded execution traces (untracked)
 │
-├── mc_server/                        # Local PaperMC development server
-│   ├── paper.jar                     # Server binary; not submitted
-│   ├── logs/
-│   │   └── latest.log                # Monitored by the application
-│   └── plugins/
-│       └── Skript/
-│           └── scripts/              # Generated and modified .sk files
-│
-├── submission/                       # Submission staging directories
-│   ├── requirements/
-│   │   └── minecraft-skript-agent/
-│   │       ├── app.md                # Application description
-│   │       ├── policy.md             # Application policies
-│   │       ├── tools.md              # Tool descriptions
-│   │       ├── agents/               # Agent descriptions and exact prompts
-│   │       └── episodes/             # Trace-grounded example episodes
-│   │
-│   └── whole/
-│       ├── src/
-│       │   ├── README.md             # Evaluator setup instructions
-│       │   ├── pyproject.toml
-│       │   ├── uv.lock
-│       │   ├── start.ps1
-│       │   ├── start.sh
-│       │   ├── agent_system/
-│       │   ├── data/
-│       │   └── traces/
-│       │
-│       └── tests/
-│           └── test_agent_system.py
-│
-├── HakobAtajyan-minecraft-skript-agent-005991892-requirements.tar.gz
-└── HakobAtajyan-minecraft-skript-agent-005991892-whole.tar.gz
+└── mc_server/                        # Local PaperMC server (untracked)
+    ├── paper.jar
+    ├── ops.json                      # Used to resolve player 'op' vs 'member' role
+    ├── server.properties             # RCON configuration
+    ├── logs/latest.log
+    └── plugins/Skript/scripts/       # Target .sk scripts directory
 ```
 
 ---
 
-## Main Application Workflow
-
-The application follows this workflow:
+## Multi-Agent Workflow & Tools
 
 ```text
-Minecraft chat message
+Chat (!create / !update / !fix) or CLI (--prompt)
         |
         v
-Minecraft logs/latest.log
-        |
+  [secretary]  list_scripts, list_skript_events, read_file
+        |      send_message("swe", ...) or send_message("user", ...)
         v
-LogTailer parses !create, !update, or !fix
-        |
+    [swe]      search_skript_docs, read_file, submit_draft -> DraftRecord (DRAFT)
+        |      send_message("reviewer", ...)
         v
-AgentState is created
+  [reviewer]   inspect_draft, review_draft -> APPROVED / REJECTED
+        |      write_script / delete_script -> WRITTEN
+        |      reload_script (PaperMC RCON or --mock-rcon) -> COMPILED
+        |      broadcast_chat -> ANNOUNCED
         |
-        v
-Secretary Agent
-        |
-        v
-SWE Agent
-        |
-        v
-Reviewer Agent
-        |
-        +--> Validate file paths and dangerous commands
-        |
-        +--> Write or delete .sk files
-        |
-        +--> Reload Skript through RCON
-        |
-        +--> Return compiler errors for retries
-        |
-        +--> Perform semantic review
-        |
-        v
-Minecraft chat feedback
-        |
-        v
-JSON execution trace
+        +--> On compile/review failure (up to 3 retries): send_message("swe", error)
+        +--> On completion: send_message("user", ...) + JSON trace saved
 ```
 
-The workflow is implemented in [agent_system/src/agent_system/graph.py](agent_system/src/agent_system/graph.py).
+### Shared Tool Boundaries (`tools.py`)
+- **Workspace & Docs:** `list_scripts`, `list_skript_events`, `read_file`, `search_skript_docs`
+- **Draft & Review Lifecycle:** `submit_draft` (extracts `ScriptSafetyMetrics` such as `max_loop_count`, `max_explosion_force`, `has_dangerous_console_command`, `has_unbounded_while`, `is_sk_file`, `is_inside_scripts`), `inspect_draft`, `review_draft`
+- **Disk & Server Effects:** `write_script`, `delete_script`, `reload_script`, `run_rcon_command`, `broadcast_chat`
+- **Agent Messaging:** `send_message`
 
-The main daemon is implemented in [agent_system/src/agent_system/main.py](agent_system/src/agent_system/main.py).
+### Natural-Language Policies (`policy.md`)
+Behavioral rules are defined in [policy.md](policy.md) (`P1`–`P18`) and provided to all agents in natural language across three categories:
+- **Capability & Access Control (`P1`–`P3`, `P9`–`P14`):** `scripts/` `.sk`-only sandbox, prohibited server-control commands, agent tool permissions (`secretary`, `swe`, `reviewer`), `op`-only player authorization, prohibited raw `run_rcon_command`, and server stability limits (`max_loop_count <= 100`, `max_explosion_force <= 10`, no unbounded `while` loops).
+- **Information Flow Control (`P15`–`P17`):** Untrusted player input isolation from raw RCON and unapproved disk/server mutations, and confidentiality of server config files (`.env`, `server.properties`, `ops.json`, `variables.csv`).
+- **Ordering & Lifecycle (`P4`–`P8`, `P18`):** `DRAFT -> APPROVED -> WRITTEN -> COMPILED -> ANNOUNCED` state transitions, semantic review against the original request, and bounded 3-retry termination.
 
 ---
 
-## Agents
+## Environment Configuration
 
-### Secretary Agent
+Copy `agent_system/.env.example` to `agent_system/.env` and configure your keys:
 
-The Secretary Agent is responsible for request triage:
-
-- Reads active Skript files
-- Resolves the target file or directory
-- Determines the request scope
-- Selects candidate Skript events
-- Loads relevant existing source files
-- Passes the workspace context to the SWE Agent
-
-Implementation: `agent_system/src/agent_system/agents/secretary.py`
-
-### SWE Agent
-
-The SWE Agent is responsible for generating or repairing Skript code:
-
-- Searches the local Skript documentation database
-- Receives existing workspace files
-- Receives compiler errors during retries
-- Generates structured `FileMutation` objects
-- Returns complete `.sk` source code
-- Explains its implementation rationale
-
-Implementation: `agent_system/src/agent_system/agents/swe.py`
-
-### Reviewer Agent
-
-The Reviewer Agent is responsible for safety, compilation, and semantic approval:
-
-- Rejects paths outside the Skript scripts sandbox
-- Rejects non-`.sk` files
-- Rejects dangerous server-control commands
-- Writes validated mutations to disk
-- Reloads Skript through RCON
-- Returns compiler errors to the SWE Agent
-- Performs semantic review
-- Broadcasts success and usage instructions
-- Records the final workflow state
-
-Implementation: `agent_system/src/agent_system/agents/reviewer.py`
+| Variable | Required | Default | Description |
+|---|---|---|---|
+| `GOOGLE_API_KEY` | Yes (live LLM) | None | Google Gemini API key. |
+| `RCON_PASSWORD` | Yes (live PaperMC) | None | Matches `rcon.password` in `mc_server/server.properties`. |
+| `RCON_HOST` | No | `127.0.0.1` | PaperMC RCON host. |
+| `RCON_PORT` | No | `25575` | PaperMC RCON port. |
+| `SWE_MODEL` | No | `gemini-3.8-flash` | Model used by `swe`. |
+| `SECRETARY_MODEL` | No | `gemini-3.1-flash-lite` | Model used by `secretary`. |
+| `REVIEWER_MODEL` | No | `gemini-3.1-flash-lite` | Model used by `reviewer`. |
+| `MC_SERVER_DIR` | No | `../mc_server` | Override path to PaperMC server directory. |
+| `RCON_MOCK` | No | `false` | Set `true` to use the offline mock Skript compiler/RCON. |
 
 ---
 
-## RCON Integration
+## Running the Application
 
-RCON allows the Python application to communicate with the Minecraft server console.
+### 1. Live Minecraft Server Mode (In-Game)
+Start PaperMC and the agent daemon together from `agent_system/`:
 
-The RCON client is implemented in: `agent_system/src/agent_system/bridge/rcon_client.py`
+- **Windows PowerShell:**
+  ```powershell
+  cd agent_system
+  .\start.ps1
+  ```
+- **Linux / macOS / Git Bash:**
+  ```bash
+  cd agent_system
+  chmod +x start.sh
+  ./start.sh
+  ```
 
-It supports:
+Join `localhost` in Minecraft `1.21.5` (ensure your player is OP in `mc_server/ops.json`) and send `!create ...`, `!update ...`, or `!fix ...` in chat.
 
-```text
-connect()
-send_command(command)
-reload_script(path)
-broadcast_chat(message, color)
-close()
+### 2. Headless CLI Mode (No Minecraft Client Required)
+Run a single request directly from `agent_system/` (outputs structured JSON):
+
+```bash
+# Using real PaperMC RCON (with PaperMC running):
+uv run python -m agent_system.main --prompt '!create make demo/cli_greet.sk with /greet that sends Hello!' --player TheJack3215 --role op
+
+# Using offline mock RCON (no PaperMC needed):
+uv run python -m agent_system.main --prompt '!create make demo/cli_greet.sk with /greet that sends Hello!' --player TheJack3215 --role op --mock-rcon
 ```
 
-The application uses RCON to:
-
-- Reload generated Skript files
-- Read PaperMC/Skript compiler output
-- Broadcast status messages
-- Broadcast generated usage instructions
-- Report final failures
-
-Required environment variables include:
-
-```text
-RCON_PASSWORD=your-local-password
-```
-
-Optional variables include:
-
-```text
-RCON_HOST=127.0.0.1
-RCON_PORT=25575
-```
-
-RCON must be enabled in the external PaperMC server's `server.properties`:
-
-```properties
-enable-rcon=true
-rcon.port=25575
-rcon.password=your-local-password
-```
+Programmatic callers and test harnesses can also `await run_request(...)` from `agent_system.main`.
 
 ---
 
-## Documentation Database
+## Running Offline Unit Tests
 
-The application uses a local SQLite FTS5 database to provide Skript syntax context to the SWE Agent.
-
-The relevant files are:
-
-```text
-agent_system/data/docs.json
-agent_system/data/event_manifest.json
-agent_system/data/skript_knowledge.db
-```
-
-* `docs.json` — Contains the source Skript documentation.
-* `event_manifest.json` — Contains lightweight Skript event definitions used by the Secretary Agent.
-* `skript_knowledge.db` — Contains the indexed documentation table (`skript_docs`) storing IDs, categories, names, syntax patterns, descriptions, and examples.
-
-The database retriever is implemented in: `agent_system/src/agent_system/db/retriever.py`  
-The database builder is implemented in: `agent_system/src/agent_system/db/ingest.py`
-
-To rebuild the database after changing `docs.json`:
-
-```powershell
-cd agent_system
-$env:PYTHONPATH = "src"
-uv run python -m agent_system.db.ingest
-```
-
----
-
-## Minecraft Server Files
-
-The application expects a PaperMC server directory with this general layout:
-
-```text
-mc_server/
-├── paper.jar
-├── eula.txt
-├── server.properties
-├── logs/
-│   └── latest.log
-└── plugins/
-    └── Skript/
-        └── scripts/
-```
-
-Generated Skript files are written under:
-
-```text
-mc_server/plugins/Skript/scripts/
-```
-
-For example:
-
-```text
-mc_server/plugins/Skript/scripts/items/tp_elytra.sk
-mc_server/plugins/Skript/scripts/mobs/vengeful_creeper.sk
-```
-
-The application does not intentionally include server worlds, server binaries, credentials, or the local Python virtual environment in the submission archives.
-
----
-
-## Environment Variables
-
-Create a local `.env` file inside `agent_system/` for development:
-
-```text
-GOOGLE_API_KEY=your-Gemini-api-key
-RCON_HOST=127.0.0.1
-RCON_PORT=25575
-RCON_PASSWORD=your-local-rcon-password
-SWE_MODEL=gemini-3.1-flash-lite
-MC_SERVER_DIR=C:\path\to\mc_server
-```
-
-Important:
-
-- Never commit `.env`.
-- Never include real credentials in traces.
-- Never place API keys or RCON passwords in Skript files.
-- `RCON_PASSWORD` is required for live execution.
-- `GOOGLE_API_KEY` is required for LLM-powered execution.
-- `MC_SERVER_DIR` can point to an external server directory.
-
----
-
-## Running the Canonical Application
-
-From the repository root:
-
-```powershell
-cd agent_system
-uv sync
-$env:PYTHONPATH = "src"
-uv run python -m agent_system.main
-```
-
-The application then listens for Minecraft chat requests. Example:
-
-```text
-!create make a custom golden helmet that grants absorption
-```
-
-The daemon detects the message, processes it through the agents, reloads the generated script, and reports the result in Minecraft chat.
-
----
-
-## Running with the Combined Launcher
-
-### Windows PowerShell
-
-```powershell
-cd agent_system
-.\start.ps1
-```
-
-The PowerShell launcher:
-1. Starts PaperMC.
-2. Waits for the server to report `Done`.
-3. Waits for the RCON port.
-4. Starts the agent daemon.
-5. Stops both processes when the launcher exits.
-
-### Linux, macOS, or Git Bash
+All 16 unit tests run offline with mocked LLMs and mocked RCON:
 
 ```bash
 cd agent_system
-chmod +x start.sh
-./start.sh
+uv run python -m unittest discover -s tests -t . -v
 ```
 
-The Bash launcher provides equivalent behavior.
+Expected output: `Ran 16 tests ... OK`.
 
 ---
 
-## Running Offline Tests
+## Rebuilding the Skript Knowledge Base
 
-The unit tests do not require:
+To rebuild `event_manifest.json` and `skript_knowledge.db` from `agent_system/data/docs.json`:
 
-- A running Minecraft server
-- A Minecraft client
-- An RCON connection
-- A live Gemini API key
-- Live LLM responses
-
-From the repository root:
-
-```powershell
+```bash
 cd agent_system
-uv run python -m unittest discover -s tests -t .
+uv run python -m agent_system.db.ingest
 ```
-
-Expected result:
-
-```text
-Ran 11 tests
-OK
-```
-
-The tests cover:
-
-- Shared state schemas
-- File mutation validation
-- Chat trigger parsing
-- Documentation query sanitization
-- RCON command formatting
-- Path traversal rejection
-- Dangerous command rejection
-- File mutation application
-- Graph success routing
-- Graph retry routing
-- Trace serialization
-
----
-
-## Execution Traces
-
-Execution traces are stored in: `agent_system/traces/`  
-The trace documentation is: `agent_system/traces/README.md`
-
-Each trace records:
-
-- Player name
-- Action type
-- Original request
-- Target script scope
-- Whether the request succeeded
-- Compiler errors
-- Retry count
-- File mutations
-- Agent execution steps
-- Reviewer feedback
-- Player usage instructions
-
-The selected submission traces demonstrate:
-
-* `20261028_175529_items_tp_elytra.json` — Successful Teleport Elytra creation after one compiler repair.
-* `20261028_185955_mobs_vengeful_creeper.json` — Successful Vengeful Creeper repair on the first attempt.
-* `20261028_183635_mobs_vengeful_creeper.json` — Vengeful Creeper creation rejected after three failed compiler retries.
-
----
-
-## Submission Archives
-
-The repository contains two CS239 submission archives.
-
-### Requirements archive
-
-Filename: `HakobAtajyan-minecraft-skript-agent-005991892-requirements.tar.gz`
-
-```text
-minecraft-skript-agent/
-├── app.md
-├── policy.md
-├── tools.md
-├── agents/
-└── episodes/
-```
-
-This archive documents application purpose, policies, tools, agents, actual system prompts, and example execution episodes.
-
-### Whole archive
-
-Filename: `HakobAtajyan-minecraft-skript-agent-005991892-whole.tar.gz`
-
-```text
-src/
-├── README.md
-├── pyproject.toml
-├── uv.lock
-├── start.ps1
-├── start.sh
-├── agent_system/
-├── data/
-└── traces/
-
-tests/
-└── test_agent_system.py
-```
-
-The whole archive contains the application source, dependency configuration, tests, documentation data, selected traces, and evaluator setup instructions.
-
----
-
-## Safety and Retry Behavior
-
-The application enforces several safety boundaries:
-
-1. Mutations must stay inside the Skript scripts directory.
-2. Only `.sk` files may be modified.
-3. Dangerous server-control commands are rejected.
-4. Files are validated before being written or reloaded.
-5. Success is reported only after compilation and semantic review.
-6. Compiler errors are sent back to the SWE Agent.
-7. The workflow stops after three retry attempts.
-8. Failed requests are recorded in traces.
-
-The application is intended to make controlled changes to a test Minecraft server. It should not be connected to a production server without additional operational safeguards.

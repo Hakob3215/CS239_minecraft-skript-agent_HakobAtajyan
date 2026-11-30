@@ -10,7 +10,7 @@ from agent_system.paths import LOG_PATH
 
 # Matches Paper 1.21.5 chat logs with optional security prefix and player brackets
 CHAT_TRIGGER_REGEX = re.compile(
-    r"^\[\d{2}:\d{2}:\d{2}\]\s+\[Async Chat Thread - #\d+/INFO\]:\s+"
+    r"^\[\d{2}:\d{2}:\d{2}\]\s+\[(?:Async Chat Thread - #\d+|Server thread)/INFO\]:\s+"
     r"(?:\[Not Secure\]\s*)?"
     r"<(?P<player>[A-Za-z0-9_]{3,16})>\s+"
     r"!(?P<action>create|update|fix)\s+"
@@ -34,9 +34,15 @@ class _LogFileHandler(FileSystemEventHandler):
         self.queue = queue
         self.loop = loop
 
-    def on_modified(self, event):
+    def _notify_if_target(self, event):
         if not event.is_directory and Path(event.src_path).resolve() == self.target_path:
             self.loop.call_soon_threadsafe(self.queue.put_nowait, True)
+
+    def on_modified(self, event):
+        self._notify_if_target(event)
+
+    def on_created(self, event):
+        self._notify_if_target(event)
 
 
 class LogTailer:
@@ -53,11 +59,12 @@ class LogTailer:
         self._running = False
 
     def start(self, loop: asyncio.AbstractEventLoop):
-        if not self.log_path.exists():
-            raise FileNotFoundError(f"Target log file does not exist: {self.log_path}")
+        if not self.log_path.parent.exists():
+            raise FileNotFoundError(f"Target log directory does not exist: {self.log_path.parent}")
 
-        self._file = open(self.log_path, "r", encoding="utf-8", errors="replace")
-        self._file.seek(0, os.SEEK_END)
+        if self.log_path.exists():
+            self._file = open(self.log_path, "r", encoding="utf-8", errors="replace")
+            self._file.seek(0, os.SEEK_END)
         self._running = True
 
         handler = _LogFileHandler(self.log_path, self._queue, loop)
@@ -75,7 +82,10 @@ class LogTailer:
                 pass
 
             if not self._file:
-                break
+                if self.log_path.exists():
+                    self._file = open(self.log_path, "r", encoding="utf-8", errors="replace")
+                else:
+                    continue
 
             # Read all newly written bytes
             while True:

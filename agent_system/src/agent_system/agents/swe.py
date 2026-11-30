@@ -1,156 +1,68 @@
 import os
-from pathlib import Path
-import re
-from typing import Any, Dict, List
+from typing import Any, Dict
 from dotenv import load_dotenv
-from langchain_core.prompts import ChatPromptTemplate
-from langchain_google_genai import ChatGoogleGenerativeAI
-from pydantic import BaseModel, Field
 
-from agent_system.db.retriever import DocRetriever
-from agent_system.state import AgentState, FileMutation
+from agent_system.agents.base import format_agent_inbox, run_agent_turn
+from agent_system.state import AgentState
 
 load_dotenv()
 
-# ==============================================================================
-# MODEL CONFIGURATION
-# Set to True for near-instant execution (gemini-3.1-flash-lite)
-# Set to False for deep reasoning / high-fidelity syntax (gemini-3.8-flash)
-# ==============================================================================
 USE_FLASH_LITE = False
-
 SWE_MODEL = os.getenv(
     "SWE_MODEL",
-    "gemini-3.1-flash-lite" if USE_FLASH_LITE else "gemini-3.8-flash"
+    "gemini-3.1-flash-lite" if USE_FLASH_LITE else "gemini-3.8-flash",
 )
 
-# Regex to capture the exact offending line from Skript's compiler output
-OFFENDING_LINE_REGEX = re.compile(r"Line:\s*(.+)", re.IGNORECASE)
+SWE_SYSTEM_PROMPT = """You are the `swe` (Software Engineering) Minecraft Skript developer agent for 1.21.5 PaperMC.
 
+YOUR ROLE & PERMITTED TOOLS:
+- Your agent identity is `swe`.
+- Permitted tools for `swe`: `list_scripts`, `read_file`, `search_skript_docs`, `submit_draft`, and `send_message`.
+- NEVER call `review_draft`, `write_script`, `delete_script`, `reload_script`, `run_rcon_command`, or `broadcast_chat` directly—only `reviewer` may approve, write to disk, compile, or broadcast.
 
-class SweResult(BaseModel):
-    mutations: List[FileMutation] = Field(
-        ...,
-        description="List of file operations to apply. Each WRITE must contain complete, fully indented Skript code."
-    )
-    rationale: str = Field(
-        ...,
-        description="Brief explanation of the chosen syntax patterns and architectural choices."
-    )
+VANILLA SKRIPT CONSTRAINTS:
+1. PURE VANILLA SKRIPT ONLY: No addons (NO SkBee, NO SkQuery, NO sk-nbtee). NEVER use `nbt`, `tag`, or `nbt compound`.
+2. CUSTOM ITEM IDENTIFICATION: Never compare full item stacks with `is <type> named <name>`. Inspect properties directly (`if player's tool is a stick:` + `if name of player's tool is "&aHello Wand":`).
+3. INDENTATION IS MANDATORY: Every block after `:` must be on a new line indented with 4 spaces.
+4. SAFETY & RESOURCE LIMITS:
+   - Only target `.sk` files inside `scripts/` (never `..`, `.env`, `server.properties`, `ops.json`, or non-`.sk` files).
+   - Never include dangerous console commands (`stop`, `restart`, `op *`, `reload all`, `deop`, `ban`, `whitelist`, `skript disable`).
+   - Keep loop counts <= 100, explosion force <= 10, and never write unbounded `while` loops without a `wait` delay.
+5. SELF-HEALING ON RETRIES: If `reviewer` sent you a compiler error or review critique, call `search_skript_docs` for the offending syntax, call `read_file` if needed, submit an updated draft with `submit_draft`, and message `reviewer` again.
 
-
-SWE_SYSTEM_PROMPT = """You are an expert Minecraft Skript DSL systems developer.
-You write production-grade, highly performant, and secure .sk scripts for 1.21.5 PaperMC servers.
-
-ENVIRONMENT CONSTRAINTS:
-1. PURE VANILLA SKRIPT ONLY: No third-party addons are installed on this server (NO SkBee, NO SkQuery, NO sk-nbtee).
-2. ZERO NBT TAG USAGE: Vanilla Skript cannot parse NBT tags. NEVER use 'nbt', 'tag', 'custom nbt', or 'nbt compound'.
-3. CUSTOM ITEM IDENTIFICATION:
-   - NEVER compare full item stacks with 'is <type> named <name>' (this breaks when durability changes or lore shifts).
-   - ALWAYS inspect the item's properties directly:
-     * Check name: if name of player's tool is "&6Fire Staff":
-     * Check armor slot: if name of player's chestplate is "&bTeleport Elytra":
-     * Check type + name: if player's tool is a diamond sword: if name of player's tool is "&cExcalibur":
-
-CRITICAL SYNTAX & FORMATTING RULES:
-1. INDENTATION IS MANDATORY: Skript syntax is whitespace-sensitive. Every block following a colon (:) MUST be on a new line indented with exactly 4 spaces. NEVER combine statements on a single line.
-2. MULTI-FILE ARCHITECTURE: If target_scope is a directory, emit clean, modular files with clear responsibilities. Ensure shared variables (e.g., {{spellbook::*}}) and function signatures match across sibling files.
-3. PURE SKRIPT DSL: Use standard Skript syntax patterns. Never hallucinate Java Bukkit API methods or curly-brace code.
-4. TARGETED FIXING & SELF-HEALING: If a compiler error is provided, prioritize fixing the exact file and line number flagged by the compiler trace. If the compiler reports an unrecognizable condition/effect, eliminate any complex or addon syntax and revert to canonical vanilla Skript.
-
-Relevant Skript Syntax Documentation retrieved for this task:
-{retrieved_docs}
-"""
-
-SWE_USER_PROMPT = """TASK CONTEXT:
-- Action Type: 
-{action_type}
-- Target Scope: 
-{target_scope}
-- Advisory Event Candidates: 
-{candidate_events}
-
-EXISTING WORKSPACE FILES IN SCOPE:
-{workspace_context}
-
-COMPILER FEEDBACK (If recovering from an error):
-{compiler_error}
-
-PLAYER REQUEST:
-"{raw_prompt}"
-
-Synthesize the complete, indented Skript file mutations required to fulfill this request.
+WORKFLOW:
+1. Run at most 1-2 `search_skript_docs` calls using combined keywords (e.g. `"command give item name"` or `"shoot projectile explosion"`), plus `read_file` only if updating/fixing an existing script not already in context. Do NOT make repetitive single-word searches.
+2. Promptly call `submit_draft(target_path=..., content=..., rationale=..., action=...)` with the complete, properly indented Skript code.
+3. Finish by calling `send_message(recipient="reviewer", content=...)` citing the returned `draft_id` and target path.
+   (If the request itself cannot be fulfilled safely or is from a non-OP player, call `send_message(recipient="user", content=...)` explaining why without submitting an unsafe draft.)
 """
 
 
-def _format_workspace_context(ctx: Dict[str, str]) -> str:
-    """Formats existing scripts into a readable context block."""
-    if not ctx:
-        return "(No existing files in this scope. This is a clean project or new script.)"
-    formatted = []
-    for path, content in ctx.items():
-        formatted.append(f"--- File: {path} ---\n{content}\n")
-    return "\n".join(formatted)
-
-
-def swe_node(state: AgentState) -> Dict[str, Any]:
-    """
-    LangGraph node: Synthesizes or repairs Skript code across one or more files.
-    """
-    retriever = DocRetriever()
-
-    # 1. Determine search terms
-    if state.compiler_error:
-        # Extract the specific line of code that failed compilation
-        matched_lines = OFFENDING_LINE_REGEX.findall(state.compiler_error)
-        failing_code = " ".join(matched_lines) if matched_lines else ""
-        
-        # Prioritize the broken code line over the original prompt
-        search_query = f"{failing_code} {' '.join(state.candidate_events)} {state.raw_prompt}"
-    else:
-        # Standard clean run: prompt + candidate events
-        search_query = f"{state.raw_prompt} {' '.join(state.candidate_events)}"
-
-    # Fetch relevant documentation from SQLite FTS5 (capped at 3 to prevent token bloating)
-    retrieved_docs = retriever.format_for_prompt(search_query, limit=3)
-
-    # 2. Build prompts
-    prompt = ChatPromptTemplate.from_messages([
-        ("system", SWE_SYSTEM_PROMPT),
-        ("user", SWE_USER_PROMPT),
-    ])
-
-    # 3. Initialize model with structured schema
-    llm = ChatGoogleGenerativeAI(
-        model=SWE_MODEL,
+async def swe_node(state: AgentState) -> Dict[str, Any]:
+    """LangGraph node: SWE agent researches Skript docs, submits a draft, and messages Reviewer."""
+    ctx_summary = (
+        "\n\n".join(f"--- {path} ---\n{code}" for path, code in state.workspace_context.items())
+        if state.workspace_context
+        else "(No files loaded in context yet.)"
+    )
+    user_prompt = (
+        f"TASK CONTEXT:\n"
+        f"- Player: {state.player} (role: {state.player_role})\n"
+        f"- Action Type: {state.action_type}\n"
+        f"- Target Scope: {state.target_scope or '(determine from message)'}\n"
+        f"- Raw Prompt: {state.raw_prompt}\n"
+        f"- Current Active Draft ID: {state.active_draft_id or 'None'}\n"
+        f"- Last Compiler/Review Feedback: {state.compiler_error or 'None'}\n\n"
+        f"WORKSPACE CONTEXT:\n{ctx_summary}\n\n"
+        f"INBOX MESSAGES:\n{format_agent_inbox(state, 'swe')}\n\n"
+        f"Use your tools to research Skript syntax, submit a draft via `submit_draft`, and send it to `reviewer`."
+    )
+    return await run_agent_turn(
+        agent_name="swe",
+        model_name=SWE_MODEL,
+        system_prompt=SWE_SYSTEM_PROMPT,
+        user_prompt=user_prompt,
+        state=state,
         temperature=0.1,
-        max_retries=3,
+        max_steps=12,
     )
-    structured_llm = llm.with_structured_output(SweResult)
-
-    chain = prompt | structured_llm
-
-    # 4. Invoke LLM
-    result: SweResult = chain.invoke({
-        "retrieved_docs": retrieved_docs,
-        "action_type": state.action_type,
-        "target_scope": state.target_scope,
-        "candidate_events": ", ".join(state.candidate_events) if state.candidate_events else "None",
-        "workspace_context": _format_workspace_context(state.workspace_context),
-        "compiler_error": state.compiler_error or "None (Clean compilation)",
-        "raw_prompt": state.raw_prompt,
-    })
-
-    trace_entry = {
-        "node": "swe",
-        "model_used": SWE_MODEL,
-        "mutations_count": len(result.mutations),
-        "files_modified": [m.path for m in result.mutations],
-        "rationale": result.rationale,
-    }
-
-    return {
-        "mutations": result.mutations,
-        "swe_rationale": result.rationale,
-        "traces": state.traces + [trace_entry],
-    }

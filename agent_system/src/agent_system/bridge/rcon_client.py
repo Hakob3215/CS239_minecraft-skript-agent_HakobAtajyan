@@ -73,13 +73,28 @@ class RconClient:
                 break
 
     async def send_command(self, command: str) -> str:
-        """Send console command and return raw output string"""
+        """Send console command and return full raw output string across RCON packets."""
         cmd_id = self._next_request_id()
         self.writer.write(self._encode_packet(cmd_id, SERVERDATA_EXECCOMMAND, command))
         await self.writer.drain()
 
-        _, _, output = await self._read_packet()
-        return output.strip()
+        chunks: list[str] = []
+        resp_id, _, output = await self._read_packet()
+        if resp_id == cmd_id:
+            chunks.append(output)
+
+        # Drain any trailing multi-packet response chunks when output exceeds a single frame
+        while len(output.encode("utf-8")) >= 4000:
+            try:
+                resp_id, _, output = await asyncio.wait_for(self._read_packet(), timeout=0.05)
+            except asyncio.TimeoutError:
+                break
+            if resp_id == cmd_id and output:
+                chunks.append(output)
+            else:
+                break
+
+        return "".join(chunks).strip()
 
     async def broadcast_chat(self, message: str, color: str = "gray"):
         """
@@ -103,7 +118,12 @@ class RconClient:
         clean_output = strip_formatting(raw_output)
 
         lower = clean_output.lower()
-        success = ("successfully reloaded" in lower or "loaded 1 script" in lower) and "error" not in lower
+        has_success_marker = (
+            "successfully reloaded" in lower
+            or bool(re.search(r"loaded\s+\d+\s+scripts?", lower))
+        )
+        has_error_marker = "error" in lower or "encountered" in lower
+        success = has_success_marker and not has_error_marker
         return success, clean_output
 
     async def close(self):
