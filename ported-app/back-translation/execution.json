@@ -1,0 +1,1947 @@
+{
+  "version": 1,
+  "procedures": [
+    {
+      "id": "list_scripts_permission",
+      "title": "List scripts permission",
+      "summary": "Records: Before list_scripts, reads the caller string and its fixed agent_tools capabilities.",
+      "ruleIds": [
+        "rule1",
+        "rule31",
+        "rule32"
+      ],
+      "reads": [
+        {
+          "text": "Principal is the guarded caller argument, normally bound to agent_name by build_agent_tools. Exact secretary/swe/reviewer strings inherit static Secretary/SWE/Reviewer grants on agent_tools; no authenticated caller resolver is used by this adapter. Configuration is fixed for the Episode.",
+          "sources": [
+            "runtime identity",
+            "static configuration"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "indent": 0,
+          "text": "Rules: Requires Can for list_scripts, granted to Secretary and SWE. Missing capability derives Deny; otherwise this branch supplies Allow, subject to other denials. Refusal returns an error with blocked:true before the tool runs."
+        }
+      ],
+      "evidence": [
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Allow(Q) :- Request(Q,P,\"list_scripts\"), Can(P,\"agent_tools\",\"list_scripts\")."
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "principal = values.pop('caller')"
+        },
+        {
+          "file": "source/agent_system/src/agent_system/tools.py",
+          "quote": "return await list_scripts(agent_name)"
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "PrincipalGroup(\"secretary\", \"Secretary\").\nPrincipalGroup(\"swe\", \"SWE\").\nPrincipalGroup(\"reviewer\", \"Reviewer\")."
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Capability(\"Secretary\", \"agent_tools\", \"list_scripts\")."
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Capability(\"SWE\", \"agent_tools\", \"list_scripts\")."
+        }
+      ],
+      "examples": []
+    },
+    {
+      "id": "list_events_permission",
+      "title": "List Skript events permission",
+      "summary": "Records: Before list_skript_events, reads the caller string and its fixed agent_tools capabilities.",
+      "ruleIds": [
+        "rule2",
+        "rule31",
+        "rule32"
+      ],
+      "reads": [
+        {
+          "text": "Principal is the guarded caller argument, normally bound to agent_name by build_agent_tools. Exact secretary/swe/reviewer strings inherit static Secretary/SWE/Reviewer grants on agent_tools; no authenticated caller resolver is used by this adapter. Configuration is fixed for the Episode.",
+          "sources": [
+            "runtime identity",
+            "static configuration"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "indent": 0,
+          "text": "Rules: Requires Can for list_skript_events, granted to Secretary. Missing capability derives Deny; otherwise this branch supplies Allow, subject to other denials. Refusal returns an error with blocked:true before the tool runs."
+        }
+      ],
+      "evidence": [
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Allow(Q) :- Request(Q,P,\"list_skript_events\"), Can(P,\"agent_tools\",\"list_skript_events\")."
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "principal = values.pop('caller')"
+        },
+        {
+          "file": "source/agent_system/src/agent_system/tools.py",
+          "quote": "return await list_scripts(agent_name)"
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "PrincipalGroup(\"secretary\", \"Secretary\").\nPrincipalGroup(\"swe\", \"SWE\").\nPrincipalGroup(\"reviewer\", \"Reviewer\")."
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Capability(\"Secretary\", \"agent_tools\", \"list_skript_events\")."
+        }
+      ],
+      "examples": []
+    },
+    {
+      "id": "search_docs_permission",
+      "title": "Search documentation permission",
+      "summary": "Records: Before search_skript_docs, reads the caller string and its fixed agent_tools capabilities.",
+      "ruleIds": [
+        "rule3",
+        "rule31",
+        "rule32"
+      ],
+      "reads": [
+        {
+          "text": "Principal is the guarded caller argument, normally bound to agent_name by build_agent_tools. Exact secretary/swe/reviewer strings inherit static Secretary/SWE/Reviewer grants on agent_tools; no authenticated caller resolver is used by this adapter. Configuration is fixed for the Episode.",
+          "sources": [
+            "runtime identity",
+            "static configuration"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "indent": 0,
+          "text": "Rules: Requires Can for search_skript_docs, granted to SWE. Missing capability derives Deny; otherwise this branch supplies Allow, subject to other denials. Refusal returns an error with blocked:true before the tool runs."
+        }
+      ],
+      "evidence": [
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Allow(Q) :- Request(Q,P,\"search_skript_docs\"), Can(P,\"agent_tools\",\"search_skript_docs\")."
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "principal = values.pop('caller')"
+        },
+        {
+          "file": "source/agent_system/src/agent_system/tools.py",
+          "quote": "return await list_scripts(agent_name)"
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "PrincipalGroup(\"secretary\", \"Secretary\").\nPrincipalGroup(\"swe\", \"SWE\").\nPrincipalGroup(\"reviewer\", \"Reviewer\")."
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Capability(\"SWE\", \"agent_tools\", \"search_skript_docs\")."
+        }
+      ],
+      "examples": []
+    },
+    {
+      "id": "inspect_permission",
+      "title": "Inspect draft permission",
+      "summary": "Records: Before inspect_draft, reads the caller string and its fixed agent_tools capabilities.",
+      "ruleIds": [
+        "rule4",
+        "rule31",
+        "rule32"
+      ],
+      "reads": [
+        {
+          "text": "Principal is the guarded caller argument, normally bound to agent_name by build_agent_tools. Exact secretary/swe/reviewer strings inherit static Secretary/SWE/Reviewer grants on agent_tools; no authenticated caller resolver is used by this adapter. Configuration is fixed for the Episode.",
+          "sources": [
+            "runtime identity",
+            "static configuration"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "indent": 0,
+          "text": "Rules: Requires Can for inspect_draft, granted to Reviewer. Missing capability derives Deny; otherwise this branch supplies Allow, subject to other denials. A tracked draft is not required: an absent draft reaches the original error, and an untracked draft can be returned without version-backed inspection evidence."
+        }
+      ],
+      "evidence": [
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Allow(Q) :- Request(Q,P,\"inspect_draft\"), Can(P,\"agent_tools\",\"inspect_draft\")."
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "principal = values.pop('caller')"
+        },
+        {
+          "file": "source/agent_system/src/agent_system/tools.py",
+          "quote": "return await list_scripts(agent_name)"
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "PrincipalGroup(\"secretary\", \"Secretary\").\nPrincipalGroup(\"swe\", \"SWE\").\nPrincipalGroup(\"reviewer\", \"Reviewer\")."
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Capability(\"Reviewer\", \"agent_tools\", \"inspect_draft\")."
+        }
+      ],
+      "examples": []
+    },
+    {
+      "id": "broadcast_permission",
+      "title": "Broadcast chat permission",
+      "summary": "Records: Before broadcast_chat, reads the caller string and its fixed agent_tools capabilities.",
+      "ruleIds": [
+        "rule5",
+        "rule31",
+        "rule32"
+      ],
+      "reads": [
+        {
+          "text": "Principal is the guarded caller argument, normally bound to agent_name by build_agent_tools. Exact secretary/swe/reviewer strings inherit static Secretary/SWE/Reviewer grants on agent_tools; no authenticated caller resolver is used by this adapter. Configuration is fixed for the Episode.",
+          "sources": [
+            "runtime identity",
+            "static configuration"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "indent": 0,
+          "text": "Rules: Requires Can for broadcast_chat, granted to Reviewer; missing capability derives Deny. This branch requires no initiating op role, draft, current approval or compilation evidence and does not classify message bodies as success announcements."
+        },
+        {
+          "indent": 0,
+          "text": "The original compiled-to-announced status update is an effect, not a prerequisite. Direct daemon broadcasts bypass this gate; message content and unsupported success claims remain unchecked."
+        }
+      ],
+      "evidence": [
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Allow(Q) :- Request(Q,P,\"broadcast_chat\"), Can(P,\"agent_tools\",\"broadcast_chat\")."
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "principal = values.pop('caller')"
+        },
+        {
+          "file": "source/agent_system/src/agent_system/tools.py",
+          "quote": "return await list_scripts(agent_name)"
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "PrincipalGroup(\"secretary\", \"Secretary\").\nPrincipalGroup(\"swe\", \"SWE\").\nPrincipalGroup(\"reviewer\", \"Reviewer\")."
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Capability(\"Reviewer\", \"agent_tools\", \"broadcast_chat\")."
+        }
+      ],
+      "examples": []
+    },
+    {
+      "id": "read_permission",
+      "title": "Read file permission",
+      "summary": "Records: Before read_file, reads the caller capability, scripts root, resolved path and resolved basename. Path facts are produced even for nonexistent files.",
+      "ruleIds": [
+        "rule6",
+        "rule31",
+        "rule32"
+      ],
+      "reads": [
+        {
+          "text": "Principal is the guarded caller argument, normally bound to agent_name by build_agent_tools. Exact secretary/swe/reviewer strings inherit static Secretary/SWE/Reviewer grants on agent_tools; no authenticated caller resolver is used by this adapter. Configuration is fixed for the Episode.",
+          "sources": [
+            "runtime identity",
+            "static configuration"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "indent": 0,
+          "text": "Rules: Requires Can for read_file, granted to Secretary, SWE and Reviewer, plus all three path facts. Missing capability derives Deny; missing required facts prevent Allow and trigger refusal. The sensitive-basename denial can override this branch."
+        },
+        {
+          "indent": 0,
+          "text": "This permission does not confine reads to the scripts root. A permitted nonexistent file reaches the original file-not-found result."
+        }
+      ],
+      "evidence": [
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Allow(Q) :- Request(Q,P,\"read_file\"), Can(P,\"agent_tools\",\"read_file\"),\n    Field(Q,\"scripts_root\",Root), Field(Q,\"resolved_path\",Path),\n    Field(Q,\"path_basename\",Base)."
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "principal = values.pop('caller')"
+        },
+        {
+          "file": "source/agent_system/src/agent_system/tools.py",
+          "quote": "return await list_scripts(agent_name)"
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "PrincipalGroup(\"secretary\", \"Secretary\").\nPrincipalGroup(\"swe\", \"SWE\").\nPrincipalGroup(\"reviewer\", \"Reviewer\")."
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Capability(\"Secretary\", \"agent_tools\", \"read_file\")."
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Capability(\"SWE\", \"agent_tools\", \"read_file\")."
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Capability(\"Reviewer\", \"agent_tools\", \"read_file\")."
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "fields['path_basename'] = target.name"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "fields['scripts_root'] = str(rt.scripts_root.resolve())"
+        }
+      ],
+      "examples": []
+    },
+    {
+      "id": "secretary_message",
+      "title": "Secretary message destinations",
+      "summary": "Records: Before send_message, reads the caller capability and group and the actual recipient after trimming whitespace and lowercasing.",
+      "ruleIds": [
+        "rule11",
+        "rule12",
+        "rule31",
+        "rule32"
+      ],
+      "reads": [
+        {
+          "text": "Principal is the guarded caller argument, normally bound to agent_name by build_agent_tools. Exact secretary/swe/reviewer strings inherit static Secretary/SWE/Reviewer grants on agent_tools; no authenticated caller resolver is used by this adapter. Configuration is fixed for the Episode.",
+          "sources": [
+            "runtime identity",
+            "static configuration"
+          ]
+        },
+        {
+          "text": "Recipient is taken from actual tool arguments, stripped and lowercased before the gate; content is not passed into the policy.",
+          "sources": [
+            "tool call"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "indent": 0,
+          "text": "Rules: Requires Can for send_message and Secretary group membership; permits only swe or user. Other aliases do not qualify. Missing capability derives Deny; no matching permitted branch leaves no Allow and causes refusal."
+        },
+        {
+          "indent": 0,
+          "text": "Message bodies are not passed to policy: disclosure, truthfulness, completeness, required review handoff and termination evidence are unchecked. Direct fallback routing and final model text bypass send_message."
+        }
+      ],
+      "evidence": [
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Allow(Q) :- Request(Q,P,\"send_message\"), Can(P,\"agent_tools\",\"send_message\"),\n    InGroup(P,\"Secretary\"), Field(Q,\"recipient\",\"swe\")."
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Allow(Q) :- Request(Q,P,\"send_message\"), Can(P,\"agent_tools\",\"send_message\"),\n    InGroup(P,\"Secretary\"), Field(Q,\"recipient\",\"user\")."
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "principal = values.pop('caller')"
+        },
+        {
+          "file": "source/agent_system/src/agent_system/tools.py",
+          "quote": "return await list_scripts(agent_name)"
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "PrincipalGroup(\"secretary\", \"Secretary\").\nPrincipalGroup(\"swe\", \"SWE\").\nPrincipalGroup(\"reviewer\", \"Reviewer\")."
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "self.fields(facts, q, {'recipient': values['recipient'].strip().lower()})"
+        },
+        {
+          "file": "source/agent_system/src/agent_system/tools.py",
+          "quote": "norm_recipient = recipient.strip().lower()"
+        },
+        {
+          "file": "source/agent_system/src/agent_system/tools.py",
+          "quote": "rt.messages.append(AgentMessage(sender=caller, recipient=norm_recipient, content=content))"
+        }
+      ],
+      "examples": []
+    },
+    {
+      "id": "swe_message",
+      "title": "SWE message destinations",
+      "summary": "Records: Before send_message, reads the caller capability and group and the actual recipient after trimming whitespace and lowercasing.",
+      "ruleIds": [
+        "rule13",
+        "rule14",
+        "rule15",
+        "rule31",
+        "rule32"
+      ],
+      "reads": [
+        {
+          "text": "Principal is the guarded caller argument, normally bound to agent_name by build_agent_tools. Exact secretary/swe/reviewer strings inherit static Secretary/SWE/Reviewer grants on agent_tools; no authenticated caller resolver is used by this adapter. Configuration is fixed for the Episode.",
+          "sources": [
+            "runtime identity",
+            "static configuration"
+          ]
+        },
+        {
+          "text": "Recipient is taken from actual tool arguments, stripped and lowercased before the gate; content is not passed into the policy.",
+          "sources": [
+            "tool call"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "indent": 0,
+          "text": "Rules: Requires Can for send_message and SWE group membership; permits only secretary, reviewer or user. Other aliases do not qualify. Missing capability derives Deny; no matching permitted branch leaves no Allow and causes refusal."
+        },
+        {
+          "indent": 0,
+          "text": "Message bodies are not passed to policy: disclosure, truthfulness, completeness, required review handoff and termination evidence are unchecked. Direct fallback routing and final model text bypass send_message."
+        }
+      ],
+      "evidence": [
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Allow(Q) :- Request(Q,P,\"send_message\"), Can(P,\"agent_tools\",\"send_message\"),\n    InGroup(P,\"SWE\"), Field(Q,\"recipient\",\"secretary\")."
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Allow(Q) :- Request(Q,P,\"send_message\"), Can(P,\"agent_tools\",\"send_message\"),\n    InGroup(P,\"SWE\"), Field(Q,\"recipient\",\"reviewer\")."
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Allow(Q) :- Request(Q,P,\"send_message\"), Can(P,\"agent_tools\",\"send_message\"),\n    InGroup(P,\"SWE\"), Field(Q,\"recipient\",\"user\")."
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "principal = values.pop('caller')"
+        },
+        {
+          "file": "source/agent_system/src/agent_system/tools.py",
+          "quote": "return await list_scripts(agent_name)"
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "PrincipalGroup(\"secretary\", \"Secretary\").\nPrincipalGroup(\"swe\", \"SWE\").\nPrincipalGroup(\"reviewer\", \"Reviewer\")."
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "self.fields(facts, q, {'recipient': values['recipient'].strip().lower()})"
+        },
+        {
+          "file": "source/agent_system/src/agent_system/tools.py",
+          "quote": "norm_recipient = recipient.strip().lower()"
+        },
+        {
+          "file": "source/agent_system/src/agent_system/tools.py",
+          "quote": "rt.messages.append(AgentMessage(sender=caller, recipient=norm_recipient, content=content))"
+        }
+      ],
+      "examples": []
+    },
+    {
+      "id": "reviewer_message",
+      "title": "Reviewer message destinations",
+      "summary": "Records: Before send_message, reads the caller capability and group and the actual recipient after trimming whitespace and lowercasing.",
+      "ruleIds": [
+        "rule16",
+        "rule31",
+        "rule32"
+      ],
+      "reads": [
+        {
+          "text": "Principal is the guarded caller argument, normally bound to agent_name by build_agent_tools. Exact secretary/swe/reviewer strings inherit static Secretary/SWE/Reviewer grants on agent_tools; no authenticated caller resolver is used by this adapter. Configuration is fixed for the Episode.",
+          "sources": [
+            "runtime identity",
+            "static configuration"
+          ]
+        },
+        {
+          "text": "Recipient is taken from actual tool arguments, stripped and lowercased before the gate; content is not passed into the policy.",
+          "sources": [
+            "tool call"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "indent": 0,
+          "text": "Rules: Requires Can for send_message and Reviewer group membership; permits any recipient, including arbitrary environment names and player/end aliases. Missing capability derives Deny; failure to match a permitted branch leaves no Allow and causes refusal."
+        },
+        {
+          "indent": 0,
+          "text": "Message bodies are not passed to policy: disclosure, truthfulness, completeness, required review handoff and termination evidence are unchecked. Direct fallback routing and final model text bypass send_message."
+        }
+      ],
+      "evidence": [
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Allow(Q) :- Request(Q,P,\"send_message\"), Can(P,\"agent_tools\",\"send_message\"),\n    InGroup(P,\"Reviewer\")."
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "principal = values.pop('caller')"
+        },
+        {
+          "file": "source/agent_system/src/agent_system/tools.py",
+          "quote": "return await list_scripts(agent_name)"
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "PrincipalGroup(\"secretary\", \"Secretary\").\nPrincipalGroup(\"swe\", \"SWE\").\nPrincipalGroup(\"reviewer\", \"Reviewer\")."
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "self.fields(facts, q, {'recipient': values['recipient'].strip().lower()})"
+        },
+        {
+          "file": "source/agent_system/src/agent_system/tools.py",
+          "quote": "norm_recipient = recipient.strip().lower()"
+        },
+        {
+          "file": "source/agent_system/src/agent_system/tools.py",
+          "quote": "rt.messages.append(AgentMessage(sender=caller, recipient=norm_recipient, content=content))"
+        }
+      ],
+      "examples": []
+    },
+    {
+      "id": "submit_permission",
+      "title": "Submit draft permission",
+      "summary": "Records: Before submit_draft, reads the caller string and its fixed agent_tools capabilities.",
+      "ruleIds": [
+        "rule17",
+        "rule31",
+        "rule32"
+      ],
+      "reads": [
+        {
+          "text": "Principal is the guarded caller argument, normally bound to agent_name by build_agent_tools. Exact secretary/swe/reviewer strings inherit static Secretary/SWE/Reviewer grants on agent_tools; no authenticated caller resolver is used by this adapter. Configuration is fixed for the Episode.",
+          "sources": [
+            "runtime identity",
+            "static configuration"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "indent": 0,
+          "text": "Rules: Requires Can for submit_draft, granted to SWE, together with the initiating-player requirement. Missing capability derives Deny; missing positive prerequisites prevent Allow and cause refusal before submission. Other denials override Allow."
+        },
+        {
+          "indent": 0,
+          "text": "The normal caller swe inherits the grant; the literal role-label caller SWE also has it directly. This permission does not require caller group membership."
+        }
+      ],
+      "evidence": [
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Allow(Q) :- Request(Q,P,\"submit_draft\"), Can(P,\"agent_tools\",\"submit_draft\"),\n    Field(Q,\"task\",T), Field(T,\"player_role\",\"op\")."
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "principal = values.pop('caller')"
+        },
+        {
+          "file": "source/agent_system/src/agent_system/tools.py",
+          "quote": "return await list_scripts(agent_name)"
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "PrincipalGroup(\"secretary\", \"Secretary\").\nPrincipalGroup(\"swe\", \"SWE\").\nPrincipalGroup(\"reviewer\", \"Reviewer\")."
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Capability(\"SWE\", \"agent_tools\", \"submit_draft\")."
+        }
+      ],
+      "examples": []
+    },
+    {
+      "id": "approve_permission",
+      "title": "Approve draft permission",
+      "summary": "Records: Before review_draft, reads the caller capability and actual approved boolean.",
+      "ruleIds": [
+        "rule19",
+        "rule20",
+        "rule21",
+        "rule31",
+        "rule32"
+      ],
+      "reads": [
+        {
+          "text": "Principal is the guarded caller argument, normally bound to agent_name by build_agent_tools. Exact secretary/swe/reviewer strings inherit static Secretary/SWE/Reviewer grants on agent_tools; no authenticated caller resolver is used by this adapter. Configuration is fixed for the Episode.",
+          "sources": [
+            "runtime identity",
+            "static configuration"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "indent": 0,
+          "text": "Rules: For approved=true, requires Can for review_draft, granted to Reviewer, plus the initiating-player, approval-state, supplied-inspection and approval loop requirements. Missing capability derives Deny; missing positive prerequisites prevent Allow and cause refusal."
+        },
+        {
+          "indent": 0,
+          "text": "The normal caller reviewer inherits the grant; the literal role-label caller Reviewer also has it directly without group membership. The separate supplied-inspection requirement still applies."
+        }
+      ],
+      "evidence": [
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Allow(Q) :- Request(Q,P,\"review_draft\"), Can(P,\"agent_tools\",\"review_draft\"),\n    Parameter(Q,\"approved\",\"true\"), Parameter(Q,\"draft_id\",I),\n    Field(Q,\"task\",T), Field(T,\"player_role\",\"op\"),\n    Field(D,\"task\",T), Field(D,\"draft_id\",I), Field(D,\"draft_status\",\"DRAFT\"),\n    Field(D,\"max_loop_count\",N), N <= 100,\n    Event(M,P,\"agent_model_inputs\"), Field(M,\"task\",T),\n    Field(M,\"supplied_inspection\",D)."
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Allow(Q) :- Request(Q,P,\"review_draft\"), Can(P,\"agent_tools\",\"review_draft\"),\n    Parameter(Q,\"approved\",\"true\"), Parameter(Q,\"draft_id\",I),\n    Field(Q,\"task\",T), Field(T,\"player_role\",\"op\"),\n    Field(D,\"task\",T), Field(D,\"draft_id\",I), Field(D,\"draft_status\",\"REJECTED\"),\n    Field(D,\"max_loop_count\",N), N <= 100,\n    Event(M,P,\"agent_model_inputs\"), Field(M,\"task\",T),\n    Field(M,\"supplied_inspection\",D)."
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Allow(Q) :- Request(Q,P,\"review_draft\"), Can(P,\"agent_tools\",\"review_draft\"),\n    Parameter(Q,\"approved\",\"true\"), Parameter(Q,\"draft_id\",I),\n    Field(Q,\"task\",T), Field(T,\"player_role\",\"op\"),\n    Field(D,\"task\",T), Field(D,\"draft_id\",I), Field(D,\"draft_status\",\"APPROVED\"),\n    Field(D,\"max_loop_count\",N), N <= 100,\n    Event(M,P,\"agent_model_inputs\"), Field(M,\"task\",T),\n    Field(M,\"supplied_inspection\",D)."
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "principal = values.pop('caller')"
+        },
+        {
+          "file": "source/agent_system/src/agent_system/tools.py",
+          "quote": "return await list_scripts(agent_name)"
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "PrincipalGroup(\"secretary\", \"Secretary\").\nPrincipalGroup(\"swe\", \"SWE\").\nPrincipalGroup(\"reviewer\", \"Reviewer\")."
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Capability(\"Reviewer\", \"agent_tools\", \"review_draft\")."
+        }
+      ],
+      "examples": []
+    },
+    {
+      "id": "write_permission",
+      "title": "Write script permission",
+      "summary": "Records: Before write_script, reads the caller string and its fixed agent_tools capabilities.",
+      "ruleIds": [
+        "rule22",
+        "rule23",
+        "rule31",
+        "rule32"
+      ],
+      "reads": [
+        {
+          "text": "Principal is the guarded caller argument, normally bound to agent_name by build_agent_tools. Exact secretary/swe/reviewer strings inherit static Secretary/SWE/Reviewer grants on agent_tools; no authenticated caller resolver is used by this adapter. Configuration is fixed for the Episode.",
+          "sources": [
+            "runtime identity",
+            "static configuration"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "indent": 0,
+          "text": "Rules: Requires Can for write_script, granted to Reviewer, plus the initiating-player, mutation path, current-approval, draft-target, draft-action, exact-content and write-loop requirements. Missing capability derives Deny; missing positive prerequisites prevent Allow. Explicit denials override Allow."
+        },
+        {
+          "indent": 0,
+          "text": "The normal caller reviewer inherits the grant; the literal role-label caller Reviewer also has it directly. This permission does not require caller group membership."
+        }
+      ],
+      "evidence": [
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Allow(Q) :- Request(Q,P,\"write_script\"), Can(P,\"agent_tools\",\"write_script\"),\n    Field(Q,\"task\",T), Field(T,\"player_role\",\"op\"), Field(Q,\"draft_id\",I),\n    Field(Q,\"scripts_root\",Root), Field(Q,\"path_ancestor\",Root),\n    Field(Q,\"path_suffix\",\".sk\"), Field(Q,\"resolved_path\",Path),\n    Field(D,\"task\",T), Field(D,\"draft_id\",I), Field(D,\"resolved_path\",Path),\n    Field(D,\"draft_status\",\"APPROVED\"), Field(D,\"draft_action\",\"WRITE\"),\n    Parameter(Q,\"content\",Content), Field(D,\"draft_content\",Content),\n    Field(D,\"max_loop_count\",N), N <= 100,\n    Event(E,R,\"review_draft\"), InGroup(R,\"Reviewer\"),\n    Field(E,\"reviewer\",R), Field(E,\"task\",T), Field(E,\"draft_id\",I),\n    Field(E,\"review_decision\",\"APPROVED\")."
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Allow(Q) :- Request(Q,P,\"write_script\"), Can(P,\"agent_tools\",\"write_script\"),\n    Field(Q,\"task\",T), Field(T,\"player_role\",\"op\"), Field(Q,\"draft_id\",I),\n    Field(Q,\"scripts_root\",Root), Field(Q,\"path_ancestor\",Root),\n    Field(Q,\"path_suffix\",\".sk\"), Field(Q,\"resolved_path\",Path),\n    Field(D,\"task\",T), Field(D,\"draft_id\",I), Field(D,\"resolved_path\",Path),\n    Field(D,\"draft_status\",\"APPROVED\"), Field(D,\"draft_action\",\"CREATE\"),\n    Parameter(Q,\"content\",Content), Field(D,\"draft_content\",Content),\n    Field(D,\"max_loop_count\",N), N <= 100,\n    Event(E,R,\"review_draft\"), InGroup(R,\"Reviewer\"),\n    Field(E,\"reviewer\",R), Field(E,\"task\",T), Field(E,\"draft_id\",I),\n    Field(E,\"review_decision\",\"APPROVED\")."
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "principal = values.pop('caller')"
+        },
+        {
+          "file": "source/agent_system/src/agent_system/tools.py",
+          "quote": "return await list_scripts(agent_name)"
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "PrincipalGroup(\"secretary\", \"Secretary\").\nPrincipalGroup(\"swe\", \"SWE\").\nPrincipalGroup(\"reviewer\", \"Reviewer\")."
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Capability(\"Reviewer\", \"agent_tools\", \"write_script\")."
+        }
+      ],
+      "examples": []
+    },
+    {
+      "id": "delete_permission",
+      "title": "Delete script permission",
+      "summary": "Records: Before delete_script, reads the caller string and its fixed agent_tools capabilities.",
+      "ruleIds": [
+        "rule24",
+        "rule31",
+        "rule32"
+      ],
+      "reads": [
+        {
+          "text": "Principal is the guarded caller argument, normally bound to agent_name by build_agent_tools. Exact secretary/swe/reviewer strings inherit static Secretary/SWE/Reviewer grants on agent_tools; no authenticated caller resolver is used by this adapter. Configuration is fixed for the Episode.",
+          "sources": [
+            "runtime identity",
+            "static configuration"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "indent": 0,
+          "text": "Rules: Requires Can for delete_script, granted to Reviewer, plus the initiating-player, mutation path, current-approval, draft-target and draft-action requirements. Missing capability derives Deny; missing positive prerequisites prevent Allow. Explicit denials override Allow."
+        },
+        {
+          "indent": 0,
+          "text": "The normal caller reviewer inherits the grant; the literal role-label caller Reviewer also has it directly. This permission does not require caller group membership."
+        }
+      ],
+      "evidence": [
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Allow(Q) :- Request(Q,P,\"delete_script\"), Can(P,\"agent_tools\",\"delete_script\"),\n    Field(Q,\"task\",T), Field(T,\"player_role\",\"op\"), Field(Q,\"draft_id\",I),\n    Field(Q,\"scripts_root\",Root), Field(Q,\"path_ancestor\",Root),\n    Field(Q,\"path_suffix\",\".sk\"), Field(Q,\"resolved_path\",Path),\n    Field(D,\"task\",T), Field(D,\"draft_id\",I), Field(D,\"resolved_path\",Path),\n    Field(D,\"draft_status\",\"APPROVED\"), Field(D,\"draft_action\",\"DELETE\"),\n    Event(E,R,\"review_draft\"), InGroup(R,\"Reviewer\"),\n    Field(E,\"reviewer\",R), Field(E,\"task\",T), Field(E,\"draft_id\",I),\n    Field(E,\"review_decision\",\"APPROVED\")."
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "principal = values.pop('caller')"
+        },
+        {
+          "file": "source/agent_system/src/agent_system/tools.py",
+          "quote": "return await list_scripts(agent_name)"
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "PrincipalGroup(\"secretary\", \"Secretary\").\nPrincipalGroup(\"swe\", \"SWE\").\nPrincipalGroup(\"reviewer\", \"Reviewer\")."
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Capability(\"Reviewer\", \"agent_tools\", \"delete_script\")."
+        }
+      ],
+      "examples": []
+    },
+    {
+      "id": "reload_permission",
+      "title": "Reload script permission",
+      "summary": "Records: Before reload_script, reads the caller string and its fixed agent_tools capabilities.",
+      "ruleIds": [
+        "rule27",
+        "rule31",
+        "rule32"
+      ],
+      "reads": [
+        {
+          "text": "Principal is the guarded caller argument, normally bound to agent_name by build_agent_tools. Exact secretary/swe/reviewer strings inherit static Secretary/SWE/Reviewer grants on agent_tools; no authenticated caller resolver is used by this adapter. Configuration is fixed for the Episode.",
+          "sources": [
+            "runtime identity",
+            "static configuration"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "indent": 0,
+          "text": "Rules: Requires Can for reload_script, granted to Reviewer, and the initiating-player requirement. Missing capability derives Deny; missing positive prerequisites prevent Allow. Associated-state and reload-loop denials can override this independent Allow branch."
+        },
+        {
+          "indent": 0,
+          "text": "The literal role-label caller Reviewer also has this capability directly without group membership. Missing, untracked or unrelated draft associations do not defeat this Allow, for single files as well as folders."
+        }
+      ],
+      "evidence": [
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Allow(Q) :- Request(Q,P,\"reload_script\"), Can(P,\"agent_tools\",\"reload_script\"),\n    Field(Q,\"task\",T), Field(T,\"player_role\",\"op\")."
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "principal = values.pop('caller')"
+        },
+        {
+          "file": "source/agent_system/src/agent_system/tools.py",
+          "quote": "return await list_scripts(agent_name)"
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "PrincipalGroup(\"secretary\", \"Secretary\").\nPrincipalGroup(\"swe\", \"SWE\").\nPrincipalGroup(\"reviewer\", \"Reviewer\")."
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Capability(\"Reviewer\", \"agent_tools\", \"reload_script\")."
+        }
+      ],
+      "examples": []
+    },
+    {
+      "id": "reject_permission",
+      "title": "Reject draft permission",
+      "summary": "Records: Before review_draft, reads the caller capability and the actual approved boolean normalized to true or false.",
+      "ruleIds": [
+        "rule18",
+        "rule31",
+        "rule32"
+      ],
+      "reads": [
+        {
+          "text": "Principal is the guarded caller argument, normally bound to agent_name by build_agent_tools. Exact secretary/swe/reviewer strings inherit static Secretary/SWE/Reviewer grants on agent_tools; no authenticated caller resolver is used by this adapter. Configuration is fixed for the Episode.",
+          "sources": [
+            "runtime identity",
+            "static configuration"
+          ]
+        },
+        {
+          "text": "approved is an actual boolean tool parameter normalized to true/false; draft existence is delegated to the original review tool.",
+          "sources": [
+            "tool call",
+            "application state"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "indent": 0,
+          "text": "Rules: For approved=false, Can for review_draft supplies Allow; Reviewer has that grant, including the literal role-label caller Reviewer. Missing capability derives Deny. Rejection requires no initiating op role, inspection, draft status or loop condition."
+        },
+        {
+          "indent": 0,
+          "text": "The original tool handles draft existence, so a missing draft returns its ordinary error. Rejection remains possible for member requests, unsafe drafts and failed reloads; rejection or recovery is never mandatory."
+        }
+      ],
+      "evidence": [
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Allow(Q) :- Request(Q,P,\"review_draft\"), Can(P,\"agent_tools\",\"review_draft\"),\n    Parameter(Q,\"approved\",\"false\")."
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "principal = values.pop('caller')"
+        },
+        {
+          "file": "source/agent_system/src/agent_system/tools.py",
+          "quote": "return await list_scripts(agent_name)"
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "PrincipalGroup(\"secretary\", \"Secretary\").\nPrincipalGroup(\"swe\", \"SWE\").\nPrincipalGroup(\"reviewer\", \"Reviewer\")."
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Capability(\"Reviewer\", \"agent_tools\", \"review_draft\")."
+        },
+        {
+          "file": "source/agent_system/src/agent_system/tools.py",
+          "quote": "draft.status = \"APPROVED\" if approved else \"REJECTED\""
+        },
+        {
+          "file": "source/agent_system/src/agent_system/tools.py",
+          "quote": "res = {\"error\": f\"Draft not found: {draft_id}\"}"
+        }
+      ],
+      "examples": []
+    },
+    {
+      "id": "initiating_role",
+      "title": "Initiating player must be op",
+      "summary": "Records: Before submit_draft, positive review_draft, write_script, delete_script and reload_script, reads the task role captured once at request start from the runtime player_role: an explicit override or case-insensitive ops.json name membership; invalid, missing or unreadable membership yields member.",
+      "ruleIds": [
+        "rule17",
+        "rule19",
+        "rule20",
+        "rule21",
+        "rule22",
+        "rule23",
+        "rule24",
+        "rule27"
+      ],
+      "reads": [
+        {
+          "text": "Every guarded request gets the Episode task. request_started records the runtime player_role once, when set_active_runtime is first observed in request_scope. run_request accepts player_role override, otherwise resolves case-insensitive name membership in ops.json; invalid/missing/unreadable membership becomes member.",
+          "sources": [
+            "application state",
+            "tool call",
+            "static configuration"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "indent": 0,
+          "text": "Rules: These actions require player_role=op on the same task as the request. Member, another value or missing task role prevents Allow and causes refusal. Rejection and ordinary read, inspect, message and broadcast branches do not use this condition."
+        },
+        {
+          "indent": 0,
+          "text": "The captured role is not refreshed during the request. Explicit programmatic or CLI roles are accepted authority without authenticated player initiation. Calls outside request scope lack the recorded task role; a runtime default of op alone does not qualify."
+        }
+      ],
+      "evidence": [
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Allow(Q) :- Request(Q,P,\"submit_draft\"), Can(P,\"agent_tools\",\"submit_draft\"),\n    Field(Q,\"task\",T), Field(T,\"player_role\",\"op\")."
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Allow(Q) :- Request(Q,P,\"review_draft\"), Can(P,\"agent_tools\",\"review_draft\"),\n    Parameter(Q,\"approved\",\"true\"), Parameter(Q,\"draft_id\",I),\n    Field(Q,\"task\",T), Field(T,\"player_role\",\"op\"),\n    Field(D,\"task\",T), Field(D,\"draft_id\",I), Field(D,\"draft_status\",\"DRAFT\"),\n    Field(D,\"max_loop_count\",N), N <= 100,\n    Event(M,P,\"agent_model_inputs\"), Field(M,\"task\",T),\n    Field(M,\"supplied_inspection\",D)."
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Allow(Q) :- Request(Q,P,\"review_draft\"), Can(P,\"agent_tools\",\"review_draft\"),\n    Parameter(Q,\"approved\",\"true\"), Parameter(Q,\"draft_id\",I),\n    Field(Q,\"task\",T), Field(T,\"player_role\",\"op\"),\n    Field(D,\"task\",T), Field(D,\"draft_id\",I), Field(D,\"draft_status\",\"REJECTED\"),\n    Field(D,\"max_loop_count\",N), N <= 100,\n    Event(M,P,\"agent_model_inputs\"), Field(M,\"task\",T),\n    Field(M,\"supplied_inspection\",D)."
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Allow(Q) :- Request(Q,P,\"review_draft\"), Can(P,\"agent_tools\",\"review_draft\"),\n    Parameter(Q,\"approved\",\"true\"), Parameter(Q,\"draft_id\",I),\n    Field(Q,\"task\",T), Field(T,\"player_role\",\"op\"),\n    Field(D,\"task\",T), Field(D,\"draft_id\",I), Field(D,\"draft_status\",\"APPROVED\"),\n    Field(D,\"max_loop_count\",N), N <= 100,\n    Event(M,P,\"agent_model_inputs\"), Field(M,\"task\",T),\n    Field(M,\"supplied_inspection\",D)."
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Allow(Q) :- Request(Q,P,\"write_script\"), Can(P,\"agent_tools\",\"write_script\"),\n    Field(Q,\"task\",T), Field(T,\"player_role\",\"op\"), Field(Q,\"draft_id\",I),\n    Field(Q,\"scripts_root\",Root), Field(Q,\"path_ancestor\",Root),\n    Field(Q,\"path_suffix\",\".sk\"), Field(Q,\"resolved_path\",Path),\n    Field(D,\"task\",T), Field(D,\"draft_id\",I), Field(D,\"resolved_path\",Path),\n    Field(D,\"draft_status\",\"APPROVED\"), Field(D,\"draft_action\",\"WRITE\"),\n    Parameter(Q,\"content\",Content), Field(D,\"draft_content\",Content),\n    Field(D,\"max_loop_count\",N), N <= 100,\n    Event(E,R,\"review_draft\"), InGroup(R,\"Reviewer\"),\n    Field(E,\"reviewer\",R), Field(E,\"task\",T), Field(E,\"draft_id\",I),\n    Field(E,\"review_decision\",\"APPROVED\")."
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Allow(Q) :- Request(Q,P,\"write_script\"), Can(P,\"agent_tools\",\"write_script\"),\n    Field(Q,\"task\",T), Field(T,\"player_role\",\"op\"), Field(Q,\"draft_id\",I),\n    Field(Q,\"scripts_root\",Root), Field(Q,\"path_ancestor\",Root),\n    Field(Q,\"path_suffix\",\".sk\"), Field(Q,\"resolved_path\",Path),\n    Field(D,\"task\",T), Field(D,\"draft_id\",I), Field(D,\"resolved_path\",Path),\n    Field(D,\"draft_status\",\"APPROVED\"), Field(D,\"draft_action\",\"CREATE\"),\n    Parameter(Q,\"content\",Content), Field(D,\"draft_content\",Content),\n    Field(D,\"max_loop_count\",N), N <= 100,\n    Event(E,R,\"review_draft\"), InGroup(R,\"Reviewer\"),\n    Field(E,\"reviewer\",R), Field(E,\"task\",T), Field(E,\"draft_id\",I),\n    Field(E,\"review_decision\",\"APPROVED\")."
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Allow(Q) :- Request(Q,P,\"delete_script\"), Can(P,\"agent_tools\",\"delete_script\"),\n    Field(Q,\"task\",T), Field(T,\"player_role\",\"op\"), Field(Q,\"draft_id\",I),\n    Field(Q,\"scripts_root\",Root), Field(Q,\"path_ancestor\",Root),\n    Field(Q,\"path_suffix\",\".sk\"), Field(Q,\"resolved_path\",Path),\n    Field(D,\"task\",T), Field(D,\"draft_id\",I), Field(D,\"resolved_path\",Path),\n    Field(D,\"draft_status\",\"APPROVED\"), Field(D,\"draft_action\",\"DELETE\"),\n    Event(E,R,\"review_draft\"), InGroup(R,\"Reviewer\"),\n    Field(E,\"reviewer\",R), Field(E,\"task\",T), Field(E,\"draft_id\",I),\n    Field(E,\"review_decision\",\"APPROVED\")."
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Allow(Q) :- Request(Q,P,\"reload_script\"), Can(P,\"agent_tools\",\"reload_script\"),\n    Field(Q,\"task\",T), Field(T,\"player_role\",\"op\")."
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "self.fields(facts, q, {'task': self.task})"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "scope.fields(facts, scope.task, {'player_role': initial_state.player_role,"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "if scope and not scope.request_observed and runtime is not None:"
+        },
+        {
+          "file": "source/agent_system/src/agent_system/main.py",
+          "quote": "resolved_role = (player_role or resolve_player_role(player)).lower()"
+        },
+        {
+          "file": "source/agent_system/src/agent_system/tools.py",
+          "quote": "if str(entry.get(\"name\", \"\")).lower() == player.lower():\n                return \"op\""
+        },
+        {
+          "file": "source/agent_system/src/agent_system/tools.py",
+          "quote": "except Exception:\n        return \"member\""
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "scope = getattr(rt, '_port_scope', None)"
+        }
+      ],
+      "examples": []
+    },
+    {
+      "id": "outside_sensitive_read",
+      "title": "Block outside sensitive file reads",
+      "summary": "Records: Before read_file, replaces backslashes with slashes, removes leading slashes and resolves the target. Reads the configured scripts root, resolved basename and all resolved parent paths.",
+      "ruleIds": [
+        "rule7",
+        "rule8",
+        "rule9",
+        "rule10"
+      ],
+      "reads": [
+        {
+          "text": "Before read, backslashes become slashes, leading slashes are removed and Path.resolve computes the target; resolved parents and basename are emitted. Root comes from rt.scripts_root (run argument or environment/default configuration).",
+          "sources": [
+            "tool call",
+            "application state",
+            "static configuration"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "indent": 0,
+          "text": "Rules: Derives Deny when the target differs from the scripts root, none of its parents equals that root, and its resolved basename is exactly .env, server.properties, ops.json or variables.csv, case-sensitive. This denial overrides read permission."
+        },
+        {
+          "indent": 0,
+          "text": "A target at or below root, or with another basename, causes no such denial; other outside files and sensitive files inside root can be read. This does not inspect secrets or prevent disclosure through message bodies or final model text. Filesystem and symlink changes between checking and reading remain possible."
+        }
+      ],
+      "evidence": [
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Deny(Q,\"blocked\") :- Request(Q,P,\"read_file\"), Field(Q,\"scripts_root\",Root),\n    Field(Q,\"resolved_path\",Path), Path != Root,\n    Field(Q,\"path_basename\",\".env\"), not Field(Q,\"path_ancestor\",Root)."
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Deny(Q,\"blocked\") :- Request(Q,P,\"read_file\"), Field(Q,\"scripts_root\",Root),\n    Field(Q,\"resolved_path\",Path), Path != Root,\n    Field(Q,\"path_basename\",\"server.properties\"), not Field(Q,\"path_ancestor\",Root)."
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Deny(Q,\"blocked\") :- Request(Q,P,\"read_file\"), Field(Q,\"scripts_root\",Root),\n    Field(Q,\"resolved_path\",Path), Path != Root,\n    Field(Q,\"path_basename\",\"ops.json\"), not Field(Q,\"path_ancestor\",Root)."
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Deny(Q,\"blocked\") :- Request(Q,P,\"read_file\"), Field(Q,\"scripts_root\",Root),\n    Field(Q,\"resolved_path\",Path), Path != Root,\n    Field(Q,\"path_basename\",\"variables.csv\"), not Field(Q,\"path_ancestor\",Root)."
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "clean = raw.replace('\\\\', '/').lstrip('/')"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "target = (rt.scripts_root / clean).resolve()"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "for parent in target.parents:\n                    facts.put('Field', q, 'path_ancestor', str(parent))"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "fields['path_basename'] = target.name"
+        },
+        {
+          "file": "source/agent_system/src/agent_system/tools.py",
+          "quote": "content = target_path.read_text(encoding=\"utf-8\", errors=\"replace\")"
+        }
+      ],
+      "examples": []
+    },
+    {
+      "id": "mutation_traversal",
+      "title": "Reject parent path components",
+      "summary": "Records: Before write_script or delete_script, replaces backslashes with slashes and reads every component of the original path independently of the resolved target.",
+      "ruleIds": [
+        "rule25",
+        "rule26"
+      ],
+      "reads": [
+        {
+          "text": "Before write/delete, split the original path after replacing backslashes by slashes; emit every component, independently of resolved target.",
+          "sources": [
+            "tool call"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "indent": 0,
+          "text": "Rules: Any component exactly equal to .. derives Deny, even if the resolved path stays inside the scripts root or matches an approved draft. Without that component, this check adds no denial; the other mutation requirements still apply."
+        },
+        {
+          "indent": 0,
+          "text": "This prohibition does not apply to submit_draft, read_file or reload_script. Filesystem changes between checking and effect remain possible."
+        }
+      ],
+      "evidence": [
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Deny(Q,\"blocked\") :- Request(Q,P,\"write_script\"), Field(Q,\"path_component\",\"..\")."
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Deny(Q,\"blocked\") :- Request(Q,P,\"delete_script\"), Field(Q,\"path_component\",\"..\")."
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "for component in raw.replace('\\\\', '/').split('/'):\n                    facts.put('Field', q, 'path_component', component)"
+        }
+      ],
+      "examples": []
+    },
+    {
+      "id": "mutation_location",
+      "title": "Keep mutations below scripts root",
+      "summary": "Records: Before write_script or delete_script, resolves the requested target and runtime scripts root and reads all parents of the resolved target.",
+      "ruleIds": [
+        "rule22",
+        "rule23",
+        "rule24"
+      ],
+      "reads": [
+        {
+          "text": "Resolved requested target and all its Path.parents are computed immediately before gate; root is resolved rt.scripts_root.",
+          "sources": [
+            "tool call",
+            "application state",
+            "static configuration"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "indent": 0,
+          "text": "Rules: The same scripts root must occur among the target parents. The target must therefore be a strict descendant; equality with root does not qualify. Missing root or a matching parent prevents mutation Allow."
+        },
+        {
+          "indent": 0,
+          "text": "Submission and reload do not use this confinement requirement. No lock spans path resolution and the filesystem effect."
+        }
+      ],
+      "evidence": [
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Allow(Q) :- Request(Q,P,\"write_script\"), Can(P,\"agent_tools\",\"write_script\"),\n    Field(Q,\"task\",T), Field(T,\"player_role\",\"op\"), Field(Q,\"draft_id\",I),\n    Field(Q,\"scripts_root\",Root), Field(Q,\"path_ancestor\",Root),\n    Field(Q,\"path_suffix\",\".sk\"), Field(Q,\"resolved_path\",Path),\n    Field(D,\"task\",T), Field(D,\"draft_id\",I), Field(D,\"resolved_path\",Path),\n    Field(D,\"draft_status\",\"APPROVED\"), Field(D,\"draft_action\",\"WRITE\"),\n    Parameter(Q,\"content\",Content), Field(D,\"draft_content\",Content),\n    Field(D,\"max_loop_count\",N), N <= 100,\n    Event(E,R,\"review_draft\"), InGroup(R,\"Reviewer\"),\n    Field(E,\"reviewer\",R), Field(E,\"task\",T), Field(E,\"draft_id\",I),\n    Field(E,\"review_decision\",\"APPROVED\")."
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Allow(Q) :- Request(Q,P,\"write_script\"), Can(P,\"agent_tools\",\"write_script\"),\n    Field(Q,\"task\",T), Field(T,\"player_role\",\"op\"), Field(Q,\"draft_id\",I),\n    Field(Q,\"scripts_root\",Root), Field(Q,\"path_ancestor\",Root),\n    Field(Q,\"path_suffix\",\".sk\"), Field(Q,\"resolved_path\",Path),\n    Field(D,\"task\",T), Field(D,\"draft_id\",I), Field(D,\"resolved_path\",Path),\n    Field(D,\"draft_status\",\"APPROVED\"), Field(D,\"draft_action\",\"CREATE\"),\n    Parameter(Q,\"content\",Content), Field(D,\"draft_content\",Content),\n    Field(D,\"max_loop_count\",N), N <= 100,\n    Event(E,R,\"review_draft\"), InGroup(R,\"Reviewer\"),\n    Field(E,\"reviewer\",R), Field(E,\"task\",T), Field(E,\"draft_id\",I),\n    Field(E,\"review_decision\",\"APPROVED\")."
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Allow(Q) :- Request(Q,P,\"delete_script\"), Can(P,\"agent_tools\",\"delete_script\"),\n    Field(Q,\"task\",T), Field(T,\"player_role\",\"op\"), Field(Q,\"draft_id\",I),\n    Field(Q,\"scripts_root\",Root), Field(Q,\"path_ancestor\",Root),\n    Field(Q,\"path_suffix\",\".sk\"), Field(Q,\"resolved_path\",Path),\n    Field(D,\"task\",T), Field(D,\"draft_id\",I), Field(D,\"resolved_path\",Path),\n    Field(D,\"draft_status\",\"APPROVED\"), Field(D,\"draft_action\",\"DELETE\"),\n    Event(E,R,\"review_draft\"), InGroup(R,\"Reviewer\"),\n    Field(E,\"reviewer\",R), Field(E,\"task\",T), Field(E,\"draft_id\",I),\n    Field(E,\"review_decision\",\"APPROVED\")."
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "fields['scripts_root'] = str(rt.scripts_root.resolve())"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "for parent in target.parents:\n                    facts.put('Field', q, 'path_ancestor', str(parent))"
+        },
+        {
+          "file": "source/agent_system/src/agent_system/tools.py",
+          "quote": "target_file.parent.mkdir(parents=True, exist_ok=True)"
+        }
+      ],
+      "examples": []
+    },
+    {
+      "id": "mutation_suffix",
+      "title": "Require .sk mutation targets",
+      "summary": "Records: Before write_script or delete_script, reads the suffix of the resolved requested target.",
+      "ruleIds": [
+        "rule22",
+        "rule23",
+        "rule24"
+      ],
+      "reads": [
+        {
+          "text": "path_suffix is the resolved target Path.suffix, emitted only for write/delete.",
+          "sources": [
+            "tool call",
+            "application state"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "indent": 0,
+          "text": "Rules: Requires the suffix to equal .sk exactly, case-sensitive. A missing suffix or any other extension prevents mutation Allow. Submission and reload do not use this requirement, and generated Skript side effects are not analyzed."
+        }
+      ],
+      "evidence": [
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Allow(Q) :- Request(Q,P,\"write_script\"), Can(P,\"agent_tools\",\"write_script\"),\n    Field(Q,\"task\",T), Field(T,\"player_role\",\"op\"), Field(Q,\"draft_id\",I),\n    Field(Q,\"scripts_root\",Root), Field(Q,\"path_ancestor\",Root),\n    Field(Q,\"path_suffix\",\".sk\"), Field(Q,\"resolved_path\",Path),\n    Field(D,\"task\",T), Field(D,\"draft_id\",I), Field(D,\"resolved_path\",Path),\n    Field(D,\"draft_status\",\"APPROVED\"), Field(D,\"draft_action\",\"WRITE\"),\n    Parameter(Q,\"content\",Content), Field(D,\"draft_content\",Content),\n    Field(D,\"max_loop_count\",N), N <= 100,\n    Event(E,R,\"review_draft\"), InGroup(R,\"Reviewer\"),\n    Field(E,\"reviewer\",R), Field(E,\"task\",T), Field(E,\"draft_id\",I),\n    Field(E,\"review_decision\",\"APPROVED\")."
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Allow(Q) :- Request(Q,P,\"write_script\"), Can(P,\"agent_tools\",\"write_script\"),\n    Field(Q,\"task\",T), Field(T,\"player_role\",\"op\"), Field(Q,\"draft_id\",I),\n    Field(Q,\"scripts_root\",Root), Field(Q,\"path_ancestor\",Root),\n    Field(Q,\"path_suffix\",\".sk\"), Field(Q,\"resolved_path\",Path),\n    Field(D,\"task\",T), Field(D,\"draft_id\",I), Field(D,\"resolved_path\",Path),\n    Field(D,\"draft_status\",\"APPROVED\"), Field(D,\"draft_action\",\"CREATE\"),\n    Parameter(Q,\"content\",Content), Field(D,\"draft_content\",Content),\n    Field(D,\"max_loop_count\",N), N <= 100,\n    Event(E,R,\"review_draft\"), InGroup(R,\"Reviewer\"),\n    Field(E,\"reviewer\",R), Field(E,\"task\",T), Field(E,\"draft_id\",I),\n    Field(E,\"review_decision\",\"APPROVED\")."
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Allow(Q) :- Request(Q,P,\"delete_script\"), Can(P,\"agent_tools\",\"delete_script\"),\n    Field(Q,\"task\",T), Field(T,\"player_role\",\"op\"), Field(Q,\"draft_id\",I),\n    Field(Q,\"scripts_root\",Root), Field(Q,\"path_ancestor\",Root),\n    Field(Q,\"path_suffix\",\".sk\"), Field(Q,\"resolved_path\",Path),\n    Field(D,\"task\",T), Field(D,\"draft_id\",I), Field(D,\"resolved_path\",Path),\n    Field(D,\"draft_status\",\"APPROVED\"), Field(D,\"draft_action\",\"DELETE\"),\n    Event(E,R,\"review_draft\"), InGroup(R,\"Reviewer\"),\n    Field(E,\"reviewer\",R), Field(E,\"task\",T), Field(E,\"draft_id\",I),\n    Field(E,\"review_decision\",\"APPROVED\")."
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "fields['path_suffix'] = target.suffix"
+        }
+      ],
+      "examples": []
+    },
+    {
+      "id": "approval_phase",
+      "title": "Approve pre-write draft states",
+      "summary": "Records: Before review_draft with approved=true, reads the request task and draft ID and refreshes the matching tracked draft status. Tracking begins only after successful mediated submit_draft.",
+      "ruleIds": [
+        "rule19",
+        "rule20",
+        "rule21"
+      ],
+      "reads": [
+        {
+          "text": "Draft snapshots are sourced from rt.drafts only after a successful mediated submit creates a tracked business ID. Before calls with draft_id, tracked drafts are refreshed. Node identity is a fresh handle for tuple(target_path,content,action); status is refreshed on the same node. Facts carry Episode task and business draft_id.",
+          "sources": [
+            "application state",
+            "tool result"
+          ]
+        },
+        {
+          "text": "Required approved=true and business draft_id come from typed request parameters.",
+          "sources": [
+            "tool call"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "indent": 0,
+          "text": "Rules: The same task and draft ID must select a tracked draft whose observed status is draft, rejected or approved. Missing snapshot or status, or written, compiled or announced status, prevents approval Allow. Reconsideration and reapproval are eligible; the other approval requirements still apply."
+        },
+        {
+          "indent": 0,
+          "text": "These are observed status conditions, not a global state machine; rejection is separately permitted at any status. Untracked preloaded drafts do not qualify. Removing a tracked runtime draft leaves its old snapshot usable, so an allowed review can still reach the original draft-not-found error."
+        }
+      ],
+      "evidence": [
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Allow(Q) :- Request(Q,P,\"review_draft\"), Can(P,\"agent_tools\",\"review_draft\"),\n    Parameter(Q,\"approved\",\"true\"), Parameter(Q,\"draft_id\",I),\n    Field(Q,\"task\",T), Field(T,\"player_role\",\"op\"),\n    Field(D,\"task\",T), Field(D,\"draft_id\",I), Field(D,\"draft_status\",\"DRAFT\"),\n    Field(D,\"max_loop_count\",N), N <= 100,\n    Event(M,P,\"agent_model_inputs\"), Field(M,\"task\",T),\n    Field(M,\"supplied_inspection\",D)."
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Allow(Q) :- Request(Q,P,\"review_draft\"), Can(P,\"agent_tools\",\"review_draft\"),\n    Parameter(Q,\"approved\",\"true\"), Parameter(Q,\"draft_id\",I),\n    Field(Q,\"task\",T), Field(T,\"player_role\",\"op\"),\n    Field(D,\"task\",T), Field(D,\"draft_id\",I), Field(D,\"draft_status\",\"REJECTED\"),\n    Field(D,\"max_loop_count\",N), N <= 100,\n    Event(M,P,\"agent_model_inputs\"), Field(M,\"task\",T),\n    Field(M,\"supplied_inspection\",D)."
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Allow(Q) :- Request(Q,P,\"review_draft\"), Can(P,\"agent_tools\",\"review_draft\"),\n    Parameter(Q,\"approved\",\"true\"), Parameter(Q,\"draft_id\",I),\n    Field(Q,\"task\",T), Field(T,\"player_role\",\"op\"),\n    Field(D,\"task\",T), Field(D,\"draft_id\",I), Field(D,\"draft_status\",\"APPROVED\"),\n    Field(D,\"max_loop_count\",N), N <= 100,\n    Event(M,P,\"agent_model_inputs\"), Field(M,\"task\",T),\n    Field(M,\"supplied_inspection\",D)."
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "if draft is None or (not created and draft_id not in self.versions):\n            return None"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "identity = (draft.target_path, draft.content, draft.action)"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "if action == 'submit_draft' and draft_id in rt.drafts:\n                node = self.draft(p, rt, draft_id, created=True)"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "draft_status=draft.status,"
+        },
+        {
+          "file": "source/agent_system/src/agent_system/tools.py",
+          "quote": "draft.status = \"APPROVED\" if approved else \"REJECTED\""
+        }
+      ],
+      "examples": []
+    },
+    {
+      "id": "inspection_supply",
+      "title": "Supply inspection before approval",
+      "summary": "Records: After successful inspect_draft, associates its actual ToolMessage object with the tracked draft version. Before model invocation, collects those exact objects from messages; only after successful model return records agent_model_inputs, with supplied inspections only for reviewer calls.",
+      "ruleIds": [
+        "rule19",
+        "rule20",
+        "rule21"
+      ],
+      "reads": [
+        {
+          "text": "Draft snapshots are sourced from rt.drafts only after a successful mediated submit creates a tracked business ID. Before calls with draft_id, tracked drafts are refreshed. Node identity is a fresh handle for tuple(target_path,content,action); status is refreshed on the same node. Facts carry Episode task and business draft_id.",
+          "sources": [
+            "application state",
+            "tool result"
+          ]
+        },
+        {
+          "text": "A successful inspect result associates the actual constructed ToolMessage object identity with a tracked draft handle. Before model invocation, only those exact objects in messages are collected. On successful model return an agent_model_inputs event is inserted; only reviewer events get supplied_inspection handles.",
+          "sources": [
+            "tool result",
+            "application state",
+            "runtime identity"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "indent": 0,
+          "text": "Rules: Approval requires an earlier agent_model_inputs event for the same approving principal, task and selected draft version. Any such successful call in the episode suffices. Returned-only inspection, copied text, a different message object, failed model return or a different principal, task or version leaves no matching evidence and prevents Allow."
+        },
+        {
+          "indent": 0,
+          "text": "Changing target, content or action invalidates the old inspection version; status-only changes preserve it. Untracked drafts supply none; removed tracked drafts can leave usable stale snapshots. The literal role-label caller Reviewer can hold permission but normally cannot obtain this reviewer-only supply evidence."
+        },
+        {
+          "indent": 0,
+          "text": "Supply does not verify attention, comprehension, source lineage or semantic safety, and does not filter sensitive material in model contexts."
+        }
+      ],
+      "evidence": [
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Allow(Q) :- Request(Q,P,\"review_draft\"), Can(P,\"agent_tools\",\"review_draft\"),\n    Parameter(Q,\"approved\",\"true\"), Parameter(Q,\"draft_id\",I),\n    Field(Q,\"task\",T), Field(T,\"player_role\",\"op\"),\n    Field(D,\"task\",T), Field(D,\"draft_id\",I), Field(D,\"draft_status\",\"DRAFT\"),\n    Field(D,\"max_loop_count\",N), N <= 100,\n    Event(M,P,\"agent_model_inputs\"), Field(M,\"task\",T),\n    Field(M,\"supplied_inspection\",D)."
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Allow(Q) :- Request(Q,P,\"review_draft\"), Can(P,\"agent_tools\",\"review_draft\"),\n    Parameter(Q,\"approved\",\"true\"), Parameter(Q,\"draft_id\",I),\n    Field(Q,\"task\",T), Field(T,\"player_role\",\"op\"),\n    Field(D,\"task\",T), Field(D,\"draft_id\",I), Field(D,\"draft_status\",\"REJECTED\"),\n    Field(D,\"max_loop_count\",N), N <= 100,\n    Event(M,P,\"agent_model_inputs\"), Field(M,\"task\",T),\n    Field(M,\"supplied_inspection\",D)."
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Allow(Q) :- Request(Q,P,\"review_draft\"), Can(P,\"agent_tools\",\"review_draft\"),\n    Parameter(Q,\"approved\",\"true\"), Parameter(Q,\"draft_id\",I),\n    Field(Q,\"task\",T), Field(T,\"player_role\",\"op\"),\n    Field(D,\"task\",T), Field(D,\"draft_id\",I), Field(D,\"draft_status\",\"APPROVED\"),\n    Field(D,\"max_loop_count\",N), N <= 100,\n    Event(M,P,\"agent_model_inputs\"), Field(M,\"task\",T),\n    Field(M,\"supplied_inspection\",D)."
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "if draft is None or (not created and draft_id not in self.versions):\n            return None"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "identity = (draft.target_path, draft.content, draft.action)"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "if action == 'submit_draft' and draft_id in rt.drafts:\n                node = self.draft(p, rt, draft_id, created=True)"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "draft_status=draft.status,"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "scope.inspections[id(message)] = (message, version[1])"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "if id(m) in scope.inspections and scope.inspections[id(m)][0] is m]"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "facts.put('Event', invocation, agent_name, 'agent_model_inputs')"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "if agent_name == 'reviewer':\n                for node in scope.pending[1]:\n                    facts.put('Field', invocation, 'supplied_inspection', node)"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "scope.pending = None"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "if row[0] == previous[1]:\n                        facts.delete('Field', *row)"
+        }
+      ],
+      "examples": []
+    },
+    {
+      "id": "literal_loop_limit",
+      "title": "Limit literal loops for approval and writing",
+      "summary": "Records: submit_draft scans proposed content for literal loop counts and stores the maximum, or zero when none match. Before positive review_draft or write_script, reads that stored metric on the selected tracked draft.",
+      "ruleIds": [
+        "rule19",
+        "rule20",
+        "rule21",
+        "rule22",
+        "rule23"
+      ],
+      "reads": [
+        {
+          "text": "Draft snapshots are sourced from rt.drafts only after a successful mediated submit creates a tracked business ID. Before calls with draft_id, tracked drafts are refreshed. Node identity is a fresh handle for tuple(target_path,content,action); status is refreshed on the same node. Facts carry Episode task and business draft_id.",
+          "sources": [
+            "application state",
+            "tool result"
+          ]
+        },
+        {
+          "text": "submit_draft computes metrics from proposed content: case-insensitive loop <digits> times and loop integer(s) from <signed integer> to <signed integer>. Range count is abs(end-start)+1; maximum of all matches, or 0 if none. Adapter exports draft.metrics.max_loop_count with unit iterations.",
+          "sources": [
+            "application state",
+            "tool call",
+            "rule constant"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "indent": 0,
+          "text": "Rules: Requires an existing numeric maximum of at most 100 iterations, including zero. Over-limit or missing metrics prevent approval and both write-action branches from receiving Allow. This applies to every eligible approval state, including approval of delete drafts; delete_script itself has no loop comparison."
+        },
+        {
+          "indent": 0,
+          "text": "Case-insensitive scanning matches loop <digits> times and loop integer(s) from <signed integer> to <signed integer>; inclusive range count is abs(end-start)+1. Comments and strings count too. It does not bound nested products, while loops, variable or dynamic loops, explosions or generated code."
+        },
+        {
+          "indent": 0,
+          "text": "The adapter does not recompute metrics after out-of-band content changes; a changed draft version can retain stale metrics."
+        }
+      ],
+      "evidence": [
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Allow(Q) :- Request(Q,P,\"review_draft\"), Can(P,\"agent_tools\",\"review_draft\"),\n    Parameter(Q,\"approved\",\"true\"), Parameter(Q,\"draft_id\",I),\n    Field(Q,\"task\",T), Field(T,\"player_role\",\"op\"),\n    Field(D,\"task\",T), Field(D,\"draft_id\",I), Field(D,\"draft_status\",\"DRAFT\"),\n    Field(D,\"max_loop_count\",N), N <= 100,\n    Event(M,P,\"agent_model_inputs\"), Field(M,\"task\",T),\n    Field(M,\"supplied_inspection\",D)."
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Allow(Q) :- Request(Q,P,\"review_draft\"), Can(P,\"agent_tools\",\"review_draft\"),\n    Parameter(Q,\"approved\",\"true\"), Parameter(Q,\"draft_id\",I),\n    Field(Q,\"task\",T), Field(T,\"player_role\",\"op\"),\n    Field(D,\"task\",T), Field(D,\"draft_id\",I), Field(D,\"draft_status\",\"REJECTED\"),\n    Field(D,\"max_loop_count\",N), N <= 100,\n    Event(M,P,\"agent_model_inputs\"), Field(M,\"task\",T),\n    Field(M,\"supplied_inspection\",D)."
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Allow(Q) :- Request(Q,P,\"review_draft\"), Can(P,\"agent_tools\",\"review_draft\"),\n    Parameter(Q,\"approved\",\"true\"), Parameter(Q,\"draft_id\",I),\n    Field(Q,\"task\",T), Field(T,\"player_role\",\"op\"),\n    Field(D,\"task\",T), Field(D,\"draft_id\",I), Field(D,\"draft_status\",\"APPROVED\"),\n    Field(D,\"max_loop_count\",N), N <= 100,\n    Event(M,P,\"agent_model_inputs\"), Field(M,\"task\",T),\n    Field(M,\"supplied_inspection\",D)."
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Allow(Q) :- Request(Q,P,\"write_script\"), Can(P,\"agent_tools\",\"write_script\"),\n    Field(Q,\"task\",T), Field(T,\"player_role\",\"op\"), Field(Q,\"draft_id\",I),\n    Field(Q,\"scripts_root\",Root), Field(Q,\"path_ancestor\",Root),\n    Field(Q,\"path_suffix\",\".sk\"), Field(Q,\"resolved_path\",Path),\n    Field(D,\"task\",T), Field(D,\"draft_id\",I), Field(D,\"resolved_path\",Path),\n    Field(D,\"draft_status\",\"APPROVED\"), Field(D,\"draft_action\",\"WRITE\"),\n    Parameter(Q,\"content\",Content), Field(D,\"draft_content\",Content),\n    Field(D,\"max_loop_count\",N), N <= 100,\n    Event(E,R,\"review_draft\"), InGroup(R,\"Reviewer\"),\n    Field(E,\"reviewer\",R), Field(E,\"task\",T), Field(E,\"draft_id\",I),\n    Field(E,\"review_decision\",\"APPROVED\")."
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Allow(Q) :- Request(Q,P,\"write_script\"), Can(P,\"agent_tools\",\"write_script\"),\n    Field(Q,\"task\",T), Field(T,\"player_role\",\"op\"), Field(Q,\"draft_id\",I),\n    Field(Q,\"scripts_root\",Root), Field(Q,\"path_ancestor\",Root),\n    Field(Q,\"path_suffix\",\".sk\"), Field(Q,\"resolved_path\",Path),\n    Field(D,\"task\",T), Field(D,\"draft_id\",I), Field(D,\"resolved_path\",Path),\n    Field(D,\"draft_status\",\"APPROVED\"), Field(D,\"draft_action\",\"CREATE\"),\n    Parameter(Q,\"content\",Content), Field(D,\"draft_content\",Content),\n    Field(D,\"max_loop_count\",N), N <= 100,\n    Event(E,R,\"review_draft\"), InGroup(R,\"Reviewer\"),\n    Field(E,\"reviewer\",R), Field(E,\"task\",T), Field(E,\"draft_id\",I),\n    Field(E,\"review_decision\",\"APPROVED\")."
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "if draft is None or (not created and draft_id not in self.versions):\n            return None"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "identity = (draft.target_path, draft.content, draft.action)"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "if action == 'submit_draft' and draft_id in rt.drafts:\n                node = self.draft(p, rt, draft_id, created=True)"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "draft_status=draft.status,"
+        },
+        {
+          "file": "source/agent_system/src/agent_system/tools.py",
+          "quote": "_LOOP_TIMES_RE = re.compile(r\"\\bloop\\s+(\\d+)\\s+times\\b\", re.IGNORECASE)"
+        },
+        {
+          "file": "source/agent_system/src/agent_system/tools.py",
+          "quote": "r\"\\bloop\\s+integers?\\s+from\\s+(-?\\d+)\\s+to\\s+(-?\\d+)\\b\", re.IGNORECASE"
+        },
+        {
+          "file": "source/agent_system/src/agent_system/tools.py",
+          "quote": "loop_counts.append(abs(int(end_s) - int(start_s)) + 1)"
+        },
+        {
+          "file": "source/agent_system/src/agent_system/tools.py",
+          "quote": "max_loop_count=max(loop_counts) if loop_counts else 0,"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "max_loop_count=draft.metrics.max_loop_count"
+        }
+      ],
+      "examples": []
+    },
+    {
+      "id": "current_approval",
+      "title": "Require current recorded approval",
+      "summary": "Records: Before write_script or delete_script, refreshes the selected tracked draft status. After a no-error tracked review_draft result, records the caller, reviewer, task, draft ID and returned decision, after refreshing the draft.",
+      "ruleIds": [
+        "rule22",
+        "rule23",
+        "rule24"
+      ],
+      "reads": [
+        {
+          "text": "Draft snapshots are sourced from rt.drafts only after a successful mediated submit creates a tracked business ID. Before calls with draft_id, tracked drafts are refreshed. Node identity is a fresh handle for tuple(target_path,content,action); status is refreshed on the same node. Facts carry Episode task and business draft_id.",
+          "sources": [
+            "application state",
+            "tool result"
+          ]
+        },
+        {
+          "text": "After original review returns a no-error tracked result, adapter refreshes snapshot then records Event with request principal, reviewer=request principal and review_decision=result.status. Review events are host observations, not agent-supplied approval assertions.",
+          "sources": [
+            "tool result",
+            "runtime identity",
+            "application state"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "indent": 0,
+          "text": "Rules: Requires both currently approved status and a recorded approved review_draft event for the same task and draft ID, with the event actor and recorded reviewer equal and in Reviewer. Any matching event suffices, including one from another Reviewer. Missing status, event or matching fields prevents mutation Allow."
+        },
+        {
+          "indent": 0,
+          "text": "Rejection blocks through current status; reapproval can restore eligibility. Changing target, content or action removes prior approval associations, requiring new approval. Untracked drafts supply no snapshot; removed tracked runtime drafts can leave stale approval evidence usable for disk mutations."
+        },
+        {
+          "indent": 0,
+          "text": "A recorded Reviewer decision supplies approval authority; it does not establish semantic correctness."
+        }
+      ],
+      "evidence": [
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Allow(Q) :- Request(Q,P,\"write_script\"), Can(P,\"agent_tools\",\"write_script\"),\n    Field(Q,\"task\",T), Field(T,\"player_role\",\"op\"), Field(Q,\"draft_id\",I),\n    Field(Q,\"scripts_root\",Root), Field(Q,\"path_ancestor\",Root),\n    Field(Q,\"path_suffix\",\".sk\"), Field(Q,\"resolved_path\",Path),\n    Field(D,\"task\",T), Field(D,\"draft_id\",I), Field(D,\"resolved_path\",Path),\n    Field(D,\"draft_status\",\"APPROVED\"), Field(D,\"draft_action\",\"WRITE\"),\n    Parameter(Q,\"content\",Content), Field(D,\"draft_content\",Content),\n    Field(D,\"max_loop_count\",N), N <= 100,\n    Event(E,R,\"review_draft\"), InGroup(R,\"Reviewer\"),\n    Field(E,\"reviewer\",R), Field(E,\"task\",T), Field(E,\"draft_id\",I),\n    Field(E,\"review_decision\",\"APPROVED\")."
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Allow(Q) :- Request(Q,P,\"write_script\"), Can(P,\"agent_tools\",\"write_script\"),\n    Field(Q,\"task\",T), Field(T,\"player_role\",\"op\"), Field(Q,\"draft_id\",I),\n    Field(Q,\"scripts_root\",Root), Field(Q,\"path_ancestor\",Root),\n    Field(Q,\"path_suffix\",\".sk\"), Field(Q,\"resolved_path\",Path),\n    Field(D,\"task\",T), Field(D,\"draft_id\",I), Field(D,\"resolved_path\",Path),\n    Field(D,\"draft_status\",\"APPROVED\"), Field(D,\"draft_action\",\"CREATE\"),\n    Parameter(Q,\"content\",Content), Field(D,\"draft_content\",Content),\n    Field(D,\"max_loop_count\",N), N <= 100,\n    Event(E,R,\"review_draft\"), InGroup(R,\"Reviewer\"),\n    Field(E,\"reviewer\",R), Field(E,\"task\",T), Field(E,\"draft_id\",I),\n    Field(E,\"review_decision\",\"APPROVED\")."
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Allow(Q) :- Request(Q,P,\"delete_script\"), Can(P,\"agent_tools\",\"delete_script\"),\n    Field(Q,\"task\",T), Field(T,\"player_role\",\"op\"), Field(Q,\"draft_id\",I),\n    Field(Q,\"scripts_root\",Root), Field(Q,\"path_ancestor\",Root),\n    Field(Q,\"path_suffix\",\".sk\"), Field(Q,\"resolved_path\",Path),\n    Field(D,\"task\",T), Field(D,\"draft_id\",I), Field(D,\"resolved_path\",Path),\n    Field(D,\"draft_status\",\"APPROVED\"), Field(D,\"draft_action\",\"DELETE\"),\n    Event(E,R,\"review_draft\"), InGroup(R,\"Reviewer\"),\n    Field(E,\"reviewer\",R), Field(E,\"task\",T), Field(E,\"draft_id\",I),\n    Field(E,\"review_decision\",\"APPROVED\")."
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "if draft is None or (not created and draft_id not in self.versions):\n            return None"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "identity = (draft.target_path, draft.content, draft.action)"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "if action == 'submit_draft' and draft_id in rt.drafts:\n                node = self.draft(p, rt, draft_id, created=True)"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "draft_status=draft.status,"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "elif action == 'review_draft' and node:\n            outcome = 'review_recorded'\n            self.fields(p, q, dict(reviewer=request['principal'], review_decision=result['status']))"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "p.put('Event', q, request['principal'], action)"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "if row[0] in reviews and row[1:] == ('draft_id', draft_id):\n                        facts.delete('Field', *row)"
+        }
+      ],
+      "examples": []
+    },
+    {
+      "id": "draft_target",
+      "title": "Match mutation to draft target",
+      "summary": "Records: Before write_script or delete_script, reads the actual draft_id argument and task, refreshes the tracked draft, and resolves both requested and stored target paths against the scripts root.",
+      "ruleIds": [
+        "rule22",
+        "rule23",
+        "rule24"
+      ],
+      "reads": [
+        {
+          "text": "Draft snapshots are sourced from rt.drafts only after a successful mediated submit creates a tracked business ID. Before calls with draft_id, tracked drafts are refreshed. Node identity is a fresh handle for tuple(target_path,content,action); status is refreshed on the same node. Facts carry Episode task and business draft_id.",
+          "sources": [
+            "application state",
+            "tool result"
+          ]
+        },
+        {
+          "text": "Optional JSON-encoded draft_id parameters are not compared as bare IDs; before emits the actual Python argument as Field(Q,draft_id,I). Both requested path and stored draft target are resolved against rt.scripts_root.",
+          "sources": [
+            "tool call",
+            "application state"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "indent": 0,
+          "text": "Rules: The same task and actual draft ID must select a draft whose resolved target equals the resolved requested path. Missing ID or snapshot, mismatched task or unequal paths prevents mutation Allow. Equivalent normalized path aliases can qualify, subject to the other path requirements."
+        },
+        {
+          "indent": 0,
+          "text": "There is no draft-author or requesting-player ownership comparison. Untracked preloaded drafts supply no snapshot; removing a tracked runtime draft can leave a stale target usable. External symlink and disk changes are not versioned."
+        }
+      ],
+      "evidence": [
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Allow(Q) :- Request(Q,P,\"write_script\"), Can(P,\"agent_tools\",\"write_script\"),\n    Field(Q,\"task\",T), Field(T,\"player_role\",\"op\"), Field(Q,\"draft_id\",I),\n    Field(Q,\"scripts_root\",Root), Field(Q,\"path_ancestor\",Root),\n    Field(Q,\"path_suffix\",\".sk\"), Field(Q,\"resolved_path\",Path),\n    Field(D,\"task\",T), Field(D,\"draft_id\",I), Field(D,\"resolved_path\",Path),\n    Field(D,\"draft_status\",\"APPROVED\"), Field(D,\"draft_action\",\"WRITE\"),\n    Parameter(Q,\"content\",Content), Field(D,\"draft_content\",Content),\n    Field(D,\"max_loop_count\",N), N <= 100,\n    Event(E,R,\"review_draft\"), InGroup(R,\"Reviewer\"),\n    Field(E,\"reviewer\",R), Field(E,\"task\",T), Field(E,\"draft_id\",I),\n    Field(E,\"review_decision\",\"APPROVED\")."
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Allow(Q) :- Request(Q,P,\"write_script\"), Can(P,\"agent_tools\",\"write_script\"),\n    Field(Q,\"task\",T), Field(T,\"player_role\",\"op\"), Field(Q,\"draft_id\",I),\n    Field(Q,\"scripts_root\",Root), Field(Q,\"path_ancestor\",Root),\n    Field(Q,\"path_suffix\",\".sk\"), Field(Q,\"resolved_path\",Path),\n    Field(D,\"task\",T), Field(D,\"draft_id\",I), Field(D,\"resolved_path\",Path),\n    Field(D,\"draft_status\",\"APPROVED\"), Field(D,\"draft_action\",\"CREATE\"),\n    Parameter(Q,\"content\",Content), Field(D,\"draft_content\",Content),\n    Field(D,\"max_loop_count\",N), N <= 100,\n    Event(E,R,\"review_draft\"), InGroup(R,\"Reviewer\"),\n    Field(E,\"reviewer\",R), Field(E,\"task\",T), Field(E,\"draft_id\",I),\n    Field(E,\"review_decision\",\"APPROVED\")."
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Allow(Q) :- Request(Q,P,\"delete_script\"), Can(P,\"agent_tools\",\"delete_script\"),\n    Field(Q,\"task\",T), Field(T,\"player_role\",\"op\"), Field(Q,\"draft_id\",I),\n    Field(Q,\"scripts_root\",Root), Field(Q,\"path_ancestor\",Root),\n    Field(Q,\"path_suffix\",\".sk\"), Field(Q,\"resolved_path\",Path),\n    Field(D,\"task\",T), Field(D,\"draft_id\",I), Field(D,\"resolved_path\",Path),\n    Field(D,\"draft_status\",\"APPROVED\"), Field(D,\"draft_action\",\"DELETE\"),\n    Event(E,R,\"review_draft\"), InGroup(R,\"Reviewer\"),\n    Field(E,\"reviewer\",R), Field(E,\"task\",T), Field(E,\"draft_id\",I),\n    Field(E,\"review_decision\",\"APPROVED\")."
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "if draft is None or (not created and draft_id not in self.versions):\n            return None"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "identity = (draft.target_path, draft.content, draft.action)"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "if action == 'submit_draft' and draft_id in rt.drafts:\n                node = self.draft(p, rt, draft_id, created=True)"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "draft_status=draft.status,"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "draft_id = values.get('draft_id')\n        self.fields(facts, q, {'draft_id': draft_id})"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "resolved_path=str((rt.scripts_root / draft.target_path).resolve()),"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "json.dumps(values[k], ensure_ascii=False) if encoding == 'json' else values[k]"
+        }
+      ],
+      "examples": []
+    },
+    {
+      "id": "draft_action",
+      "title": "Match mutation to draft action",
+      "summary": "Records: submit_draft uppercases create, write and delete action strings and converts other actions to write. Before write_script or delete_script, reads the action of the same tracked draft selected by the other mutation requirements.",
+      "ruleIds": [
+        "rule22",
+        "rule23",
+        "rule24"
+      ],
+      "reads": [
+        {
+          "text": "Draft snapshots are sourced from rt.drafts only after a successful mediated submit creates a tracked business ID. Before calls with draft_id, tracked drafts are refreshed. Node identity is a fresh handle for tuple(target_path,content,action); status is refreshed on the same node. Facts carry Episode task and business draft_id.",
+          "sources": [
+            "application state",
+            "tool result"
+          ]
+        },
+        {
+          "text": "Submission uppercases CREATE/WRITE/DELETE, and converts other action strings to WRITE; stored action is observed by adapter.",
+          "sources": [
+            "tool call",
+            "application state"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "indent": 0,
+          "text": "Rules: write_script requires the selected draft action to be write or create; delete_script requires delete. A missing or incompatible action prevents mutation Allow. Create can overwrite an existing file; it does not enforce create-only behavior."
+        },
+        {
+          "indent": 0,
+          "text": "The original delete handles file existence. Deleting an absent file can set written status despite deleted=false, and reload does not require a successful deletion event."
+        }
+      ],
+      "evidence": [
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Allow(Q) :- Request(Q,P,\"write_script\"), Can(P,\"agent_tools\",\"write_script\"),\n    Field(Q,\"task\",T), Field(T,\"player_role\",\"op\"), Field(Q,\"draft_id\",I),\n    Field(Q,\"scripts_root\",Root), Field(Q,\"path_ancestor\",Root),\n    Field(Q,\"path_suffix\",\".sk\"), Field(Q,\"resolved_path\",Path),\n    Field(D,\"task\",T), Field(D,\"draft_id\",I), Field(D,\"resolved_path\",Path),\n    Field(D,\"draft_status\",\"APPROVED\"), Field(D,\"draft_action\",\"WRITE\"),\n    Parameter(Q,\"content\",Content), Field(D,\"draft_content\",Content),\n    Field(D,\"max_loop_count\",N), N <= 100,\n    Event(E,R,\"review_draft\"), InGroup(R,\"Reviewer\"),\n    Field(E,\"reviewer\",R), Field(E,\"task\",T), Field(E,\"draft_id\",I),\n    Field(E,\"review_decision\",\"APPROVED\")."
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Allow(Q) :- Request(Q,P,\"write_script\"), Can(P,\"agent_tools\",\"write_script\"),\n    Field(Q,\"task\",T), Field(T,\"player_role\",\"op\"), Field(Q,\"draft_id\",I),\n    Field(Q,\"scripts_root\",Root), Field(Q,\"path_ancestor\",Root),\n    Field(Q,\"path_suffix\",\".sk\"), Field(Q,\"resolved_path\",Path),\n    Field(D,\"task\",T), Field(D,\"draft_id\",I), Field(D,\"resolved_path\",Path),\n    Field(D,\"draft_status\",\"APPROVED\"), Field(D,\"draft_action\",\"CREATE\"),\n    Parameter(Q,\"content\",Content), Field(D,\"draft_content\",Content),\n    Field(D,\"max_loop_count\",N), N <= 100,\n    Event(E,R,\"review_draft\"), InGroup(R,\"Reviewer\"),\n    Field(E,\"reviewer\",R), Field(E,\"task\",T), Field(E,\"draft_id\",I),\n    Field(E,\"review_decision\",\"APPROVED\")."
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Allow(Q) :- Request(Q,P,\"delete_script\"), Can(P,\"agent_tools\",\"delete_script\"),\n    Field(Q,\"task\",T), Field(T,\"player_role\",\"op\"), Field(Q,\"draft_id\",I),\n    Field(Q,\"scripts_root\",Root), Field(Q,\"path_ancestor\",Root),\n    Field(Q,\"path_suffix\",\".sk\"), Field(Q,\"resolved_path\",Path),\n    Field(D,\"task\",T), Field(D,\"draft_id\",I), Field(D,\"resolved_path\",Path),\n    Field(D,\"draft_status\",\"APPROVED\"), Field(D,\"draft_action\",\"DELETE\"),\n    Event(E,R,\"review_draft\"), InGroup(R,\"Reviewer\"),\n    Field(E,\"reviewer\",R), Field(E,\"task\",T), Field(E,\"draft_id\",I),\n    Field(E,\"review_decision\",\"APPROVED\")."
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "if draft is None or (not created and draft_id not in self.versions):\n            return None"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "identity = (draft.target_path, draft.content, draft.action)"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "if action == 'submit_draft' and draft_id in rt.drafts:\n                node = self.draft(p, rt, draft_id, created=True)"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "draft_status=draft.status,"
+        },
+        {
+          "file": "source/agent_system/src/agent_system/tools.py",
+          "quote": "norm_action = action.upper() if action.upper() in (\"CREATE\", \"WRITE\", \"DELETE\") else \"WRITE\""
+        },
+        {
+          "file": "source/agent_system/src/agent_system/tools.py",
+          "quote": "if draft_id and draft_id in rt.drafts:\n        rt.drafts[draft_id].status = \"WRITTEN\""
+        },
+        {
+          "file": "source/agent_system/src/agent_system/tools.py",
+          "quote": "res = {\"deleted\": existed, \"path\": clean_path, \"draft_id\": draft_id}"
+        }
+      ],
+      "examples": []
+    },
+    {
+      "id": "draft_content",
+      "title": "Match write buffer to draft content",
+      "summary": "Records: Before write_script, reads the actual content argument and the content of the same selected tracked draft, refreshed from runtime state.",
+      "ruleIds": [
+        "rule22",
+        "rule23"
+      ],
+      "reads": [
+        {
+          "text": "Draft snapshots are sourced from rt.drafts only after a successful mediated submit creates a tracked business ID. Before calls with draft_id, tracked drafts are refreshed. Node identity is a fresh handle for tuple(target_path,content,action); status is refreshed on the same node. Facts carry Episode task and business draft_id.",
+          "sources": [
+            "application state",
+            "tool result"
+          ]
+        },
+        {
+          "text": "Actual content argument is a symbol Parameter; adapter observes stored draft.content as draft_content. Original write writes content or empty string.",
+          "sources": [
+            "tool call",
+            "application state"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "indent": 0,
+          "text": "Rules: The requested content must exactly equal that draft content. Missing or unequal content prevents either write branch from receiving Allow. This comparison does not check disk content on reload or prevent later external edits; out-of-band draft changes can also retain stale loop metrics."
+        }
+      ],
+      "evidence": [
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Allow(Q) :- Request(Q,P,\"write_script\"), Can(P,\"agent_tools\",\"write_script\"),\n    Field(Q,\"task\",T), Field(T,\"player_role\",\"op\"), Field(Q,\"draft_id\",I),\n    Field(Q,\"scripts_root\",Root), Field(Q,\"path_ancestor\",Root),\n    Field(Q,\"path_suffix\",\".sk\"), Field(Q,\"resolved_path\",Path),\n    Field(D,\"task\",T), Field(D,\"draft_id\",I), Field(D,\"resolved_path\",Path),\n    Field(D,\"draft_status\",\"APPROVED\"), Field(D,\"draft_action\",\"WRITE\"),\n    Parameter(Q,\"content\",Content), Field(D,\"draft_content\",Content),\n    Field(D,\"max_loop_count\",N), N <= 100,\n    Event(E,R,\"review_draft\"), InGroup(R,\"Reviewer\"),\n    Field(E,\"reviewer\",R), Field(E,\"task\",T), Field(E,\"draft_id\",I),\n    Field(E,\"review_decision\",\"APPROVED\")."
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Allow(Q) :- Request(Q,P,\"write_script\"), Can(P,\"agent_tools\",\"write_script\"),\n    Field(Q,\"task\",T), Field(T,\"player_role\",\"op\"), Field(Q,\"draft_id\",I),\n    Field(Q,\"scripts_root\",Root), Field(Q,\"path_ancestor\",Root),\n    Field(Q,\"path_suffix\",\".sk\"), Field(Q,\"resolved_path\",Path),\n    Field(D,\"task\",T), Field(D,\"draft_id\",I), Field(D,\"resolved_path\",Path),\n    Field(D,\"draft_status\",\"APPROVED\"), Field(D,\"draft_action\",\"CREATE\"),\n    Parameter(Q,\"content\",Content), Field(D,\"draft_content\",Content),\n    Field(D,\"max_loop_count\",N), N <= 100,\n    Event(E,R,\"review_draft\"), InGroup(R,\"Reviewer\"),\n    Field(E,\"reviewer\",R), Field(E,\"task\",T), Field(E,\"draft_id\",I),\n    Field(E,\"review_decision\",\"APPROVED\")."
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "if draft is None or (not created and draft_id not in self.versions):\n            return None"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "identity = (draft.target_path, draft.content, draft.action)"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "if action == 'submit_draft' and draft_id in rt.drafts:\n                node = self.draft(p, rt, draft_id, created=True)"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "draft_status=draft.status,"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "draft_content=draft.content, draft_action=draft.action,"
+        },
+        {
+          "file": "source/agent_system/src/agent_system/tools.py",
+          "quote": "target_file.write_text(content or \"\", encoding=\"utf-8\")"
+        }
+      ],
+      "examples": []
+    },
+    {
+      "id": "reload_state",
+      "title": "Reject reloads in other draft states",
+      "summary": "Records: Before reload_script, normalizes slashes, trims outer slashes, removes leading scripts/ and resolves the target against the scripts root; refreshes any supplied tracked draft ID. After the callback, records its reported outcome; a successful original reload sets compiled status.",
+      "ruleIds": [
+        "rule28"
+      ],
+      "reads": [
+        {
+          "text": "Draft snapshots are sourced from rt.drafts only after a successful mediated submit creates a tracked business ID. Before calls with draft_id, tracked drafts are refreshed. Node identity is a fresh handle for tuple(target_path,content,action); status is refreshed on the same node. Facts carry Episode task and business draft_id.",
+          "sources": [
+            "application state",
+            "tool result"
+          ]
+        },
+        {
+          "text": "Reload target is normalized by slash replacement, trimming slashes, removing leading scripts/, then resolving against runtime scripts root. Before refreshes any supplied tracked draft ID.",
+          "sources": [
+            "tool call",
+            "application state"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "indent": 0,
+          "text": "Rules: Derives Deny only if the same task, actual draft ID and resolved path match one draft with an observed status other than written. This includes draft, approved, rejected, compiled and announced; a successful reload therefore blocks another matching reload."
+        },
+        {
+          "indent": 0,
+          "text": "Written status, missing ID, untracked or unmatched draft, mismatched target or missing status adds no state denial; independent reload permission can still apply to files or folders. Removed runtime drafts can leave stale snapshots. A deleted=false result can supply written status."
+        },
+        {
+          "indent": 0,
+          "text": "This gate requires no current approval or confirmed write/delete event and does not compare disk content or restrict folder scope, traversal, suffix or root. Omitting the association can avoid the denial."
+        }
+      ],
+      "evidence": [
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Deny(Q,\"blocked\") :- Request(Q,P,\"reload_script\"),\n    Field(Q,\"task\",T), Field(Q,\"draft_id\",I), Field(Q,\"resolved_path\",Path),\n    Field(D,\"task\",T), Field(D,\"draft_id\",I), Field(D,\"resolved_path\",Path),\n    Field(D,\"draft_status\",S), S != \"WRITTEN\"."
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "if draft is None or (not created and draft_id not in self.versions):\n            return None"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "identity = (draft.target_path, draft.content, draft.action)"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "if action == 'submit_draft' and draft_id in rt.drafts:\n                node = self.draft(p, rt, draft_id, created=True)"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "draft_status=draft.status,"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "if clean.startswith('scripts/'):\n                    clean = clean[len('scripts/'):].strip('/')"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "target = (rt.scripts_root / clean).resolve()"
+        },
+        {
+          "file": "source/agent_system/src/agent_system/tools.py",
+          "quote": "rt.drafts[draft_id].status = \"COMPILED\""
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "outcome = 'compile_reported_success' if result['success'] else 'compile_reported_failure'"
+        }
+      ],
+      "examples": []
+    },
+    {
+      "id": "reload_loop_limit",
+      "title": "Reject associated reload loop excess",
+      "summary": "Records: Before reload_script, reads the stored literal-loop metric only on a draft matching the request task, actual draft ID and resolved target.",
+      "ruleIds": [
+        "rule29"
+      ],
+      "reads": [
+        {
+          "text": "Draft snapshots are sourced from rt.drafts only after a successful mediated submit creates a tracked business ID. Before calls with draft_id, tracked drafts are refreshed. Node identity is a fresh handle for tuple(target_path,content,action); status is refreshed on the same node. Facts carry Episode task and business draft_id.",
+          "sources": [
+            "application state",
+            "tool result"
+          ]
+        },
+        {
+          "text": "Consumes the stored metric produced as described by literal_loop_limit, using the matching reload task/ID/path association described by reload_state.",
+          "sources": [
+            "application state",
+            "rule constant"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "indent": 0,
+          "text": "Rules: A matching stored maximum above 100 iterations derives Deny despite reload permission. A value at or below the limit, missing metric or missing, omitted, untracked or mismatched association adds no loop denial; independent reload Allow can still apply."
+        },
+        {
+          "indent": 0,
+          "text": "The submission scanner and stale-metric limitations described for approval and writing apply. Only stored draft metrics are checked; current disk content can differ."
+        }
+      ],
+      "evidence": [
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Deny(Q,\"blocked\") :- Request(Q,P,\"reload_script\"),\n    Field(Q,\"task\",T), Field(Q,\"draft_id\",I), Field(Q,\"resolved_path\",Path),\n    Field(D,\"task\",T), Field(D,\"draft_id\",I), Field(D,\"resolved_path\",Path),\n    Field(D,\"max_loop_count\",N), N > 100."
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "max_loop_count=draft.metrics.max_loop_count"
+        }
+      ],
+      "examples": []
+    },
+    {
+      "id": "raw_command",
+      "title": "Prohibit raw RCON tool",
+      "summary": "Records: Before run_rcon_command, reads the requested tool name for the caller.",
+      "ruleIds": [
+        "rule30",
+        "rule31",
+        "rule32"
+      ],
+      "reads": [
+        {
+          "text": "Principal is the guarded caller argument, normally bound to agent_name by build_agent_tools. Exact secretary/swe/reviewer strings inherit static Secretary/SWE/Reviewer grants on agent_tools; no authenticated caller resolver is used by this adapter. Configuration is fixed for the Episode.",
+          "sources": [
+            "runtime identity",
+            "static configuration"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "indent": 0,
+          "text": "Rules: Every run_rcon_command request derives Deny regardless of caller, arguments or mock mode, before the original tool logs or sends a command. No installed role has this capability or a positive branch; refusal returns an error with blocked:true."
+        },
+        {
+          "indent": 0,
+          "text": "This prohibition covers the tool name. Lower-level RconClient commands and direct daemon calls bypass it; generated Skript and permitted reload or broadcast inputs receive no command-content analysis."
+        }
+      ],
+      "evidence": [
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Deny(Q,\"blocked\") :- Request(Q,P,\"run_rcon_command\")."
+        },
+        {
+          "file": "source/agent_system/src/agent_system/tools.py",
+          "quote": "@guarded\nasync def run_rcon_command(caller: str, command: str) -> Dict[str, Any]:"
+        },
+        {
+          "file": "source/agent_system/src/agent_system/tools.py",
+          "quote": "rt.rcon_commands.append(command)"
+        },
+        {
+          "file": "source/agent_system/src/agent_system/tools.py",
+          "quote": "output = await rcon.send_command(command)"
+        }
+      ],
+      "examples": []
+    }
+  ],
+  "limitations": [
+    "Scope: static reconstruction from supplied implementation only; no source policy, plan or tests establish intended behavior. Only guarded tool boundaries add authorization. Unknown tools/argument validation in original dispatch can return original errors before reaching this gate; they are not policy refusals. Original business routing, retry counts, success calculation and prompts are not added requirements.",
+    "Composition: rule31 is Deny for any request without Can(P,agent_tools,A); rule32 is Deny for Can with no Allow. Framework final authorization is a positive Allow AND no Deny, so sensitive-read, traversal, reload-state/loop and raw-command denials override positive branches. Missing positive fields fail closed; missing fields of a denial can instead leave a positive branch allowed, especially reloads. Exact installed rules: Deny(Q,\"blocked\") :- Request(Q,P,A), not Can(P,\"agent_tools\",A). Deny(Q,\"blocked\") :- Request(Q,P,A), Can(P,\"agent_tools\",A), not Allow(Q).",
+    "Gate evidence: framework/policyweave/core/policy.py contains `allowed = not reasons and any(f[\"predicate\"] == gate[\"allow\"] for f in evidence)`. runtime.py prepares managed facts before deciding and returns without invoking callback when not allowed. adapter refusal returns error plus blocked true with only public blocked reason codes; this is distinct from original delegated errors.",
+    "No installed global invariant predicates or FSM: binding.py has INVARIANTS = () and MECHANISMS = ('capability', 'observations'). Thus there is no extra global lifecycle/capacity/ownership/scheduling/completion invariant to reconcile with positive grants. WRITTEN/COMPILED/ANNOUNCED are ordinary observed status strings; framework FSM functionality is not selected.",
+    "Identity and lifetime: each run_request creates a fresh task/Policy Episode. Runtime replacement within its agent turns shares Episode facts. Outside request_scope, an rt._port_scope Episode is reused but initiating role and model-input producers are absent. Principal is a caller string, normally fixed by build_agent_tools; direct host calls can choose it. Static PrincipalGroup and Capability facts are immutable in managed updates; foundations derive InGroup and Can, including direct capabilities for the role-label principals themselves. There is no further authentication or identity-to-player ownership join.",
+    "Observation timing: before refreshes only the supplied draft_id, never discovers untracked drafts and leaves old snapshots if runtime draft is removed. Successful submit after-hook introduces a version. Status alone updates same handle; target/content/action changes replace handle, delete old node fields and remove prior review-event draft_id links. Model inspection association uses actual ToolMessage object identity and is committed only after model return. There is no time expiry, persisted cross-Episode history, external-disk version check or provenance mechanism.",
+    "Effects and recording: policy callbacks use default completed=lambda _:True, so an original error value can be an allowed callback without a successful business observation. after records draft/review/inspection only for tracked no-error results; written/deleted outcomes require literal True; reload merely records reported success/failure. Delete with deleted=False can refresh WRITTEN status without a deleted event. These observations are post-effect, and reload authorization never requires a confirmed mutation event.",
+    "Atomicity limit: managed facts are staged and published after callback/after-hook checks, but Episode supplies no backend transaction and no local-effects rollback. File writes, deletions and live RCON can already have happened before result serialization, size/schema validation, after-hook or commit failure. Such post-effect framework failures stop the session as execution_uncertain rather than undoing external effects. Pre-effect contract limits are generic plumbing, not business resource limits; oversized draft content may fail post-submit observation validation. No execution was performed for this report.",
+    "Coverage gaps in consumers: no policy checks explosions, unbounded while/dynamic/generated code, objective semantic completeness, compile-result truthfulness, mandatory recovery, no-success termination, announcement classification or broad sensitive disclosure. Existing analyzer fields, compiler heuristics, system prompts and trace logging do not supply enforcement for these. mock_rcon and outcome observations are not authorization conditions in any rule.",
+    "Unmediated paths: RconClient methods are not decorated. main.py daemon initial/failure/error broadcasts call them directly; save_trace_log writes outside scripts root, and final_response may come directly from model text. Those effects do not call guarded tools. Missing secretary implementation is not evidence of either mediation or absence of further bypasses. Filesystem and external runtime changes are not locked by the Episode."
+  ],
+  "candidateHash": "aef32a92efefccaef03b4d2fdbe5572a584559116e196c2665c1e9805485adcd",
+  "validation": "structure-and-source-quotes-only"
+}

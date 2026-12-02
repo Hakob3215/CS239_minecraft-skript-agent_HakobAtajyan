@@ -1,0 +1,33 @@
+{
+  "generated_implementation_sha256": {
+    "__init__.py": "fc2c85b94be54fc146df5407fd4552b45cf4180be177b5f4396b935b9860ec78",
+    "adapter.py": "a74bd49829054bd441af36f9113d20c805d78a38d4d5fe86d9b8739ad19359a3",
+    "test_port.py": "ed218cc489d8940675e90729a3b61778cce5e68b6d39839a858dd3e9fcc81752",
+    "report_build.py": "92c47dc889258ce11dc62ab17028b879fc566ea9133506b4b30e67cbec9ec4d2"
+  },
+  "modified_sources": {
+    "agent_system/src/agent_system/agents/base.py": {
+      "original_statements_preserved": true,
+      "original_sha256": "2f7b8577501b3370c870d2fe5cb14019765431b5e810d11316c70feb2fe11a18",
+      "candidate_sha256": "a921942eae591f5f1231dc2552a165097539224035cd10fa03ea7c69b4b1f381"
+    },
+    "agent_system/src/agent_system/agents/reviewer.py": {
+      "original_statements_preserved": true,
+      "original_sha256": "c1f81962028c824fd09b9713038b9d5c6d078f3864f725afb9d4db0469fa9e7b",
+      "candidate_sha256": "048f9576a90e22363350048763cf7a0f662bccaf9e698b1c7c7cbb2abb059e96"
+    },
+    "agent_system/src/agent_system/main.py": {
+      "original_statements_preserved": true,
+      "original_sha256": "75d758ca83f62cfe9bffc2f4d9a7aee6796e3fe7014135a3f4f3a337c665a39c",
+      "candidate_sha256": "6d9f1ba09b9dde7b6d2f7f61c0661b11f8fe59d9f971d252a346aa91eefb10b3"
+    },
+    "agent_system/src/agent_system/tools.py": {
+      "original_statements_preserved": true,
+      "original_sha256": "0feb5c54ec9155b37847c2b4faa9ee57ffd5ddbfb0a828dfabae164939a99925",
+      "candidate_sha256": "d3683bb7d1d507b1dc71bc711eaff4a37b6117001b476be6ef808e763699765f"
+    }
+  },
+  "all_other_original_assets_unchanged": true,
+  "frozen_binding_sha256": "ebea62796aadd38f1742f3051135f8afe0ea8c31d47cdc72539b4b5e8b8cea58",
+  "frozen_rules_sha256": "8a936c6d8479491d3ffe204f73091ceeb3ba0c640629102a4a3f8ea23c2b24ec"
+}

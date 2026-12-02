@@ -1,0 +1,14 @@
+"""Host-generated fixed policy factory. Do not edit."""
+from pathlib import Path
+from policyweave.enforcement import Policy as _Policy
+
+CONTRACT = {'fields': {'task': {'cardinality': 'one', 'type': 'symbol', 'unit': None, 'observedAt': None}, 'player_role': {'cardinality': 'one', 'type': 'symbol', 'unit': None, 'observedAt': None}, 'scripts_root': {'cardinality': 'one', 'type': 'symbol', 'unit': None, 'observedAt': None}, 'resolved_path': {'cardinality': 'one', 'type': 'symbol', 'unit': None, 'observedAt': None}, 'path_ancestor': {'cardinality': 'many', 'type': 'symbol', 'unit': None, 'observedAt': None}, 'path_component': {'cardinality': 'many', 'type': 'symbol', 'unit': None, 'observedAt': None}, 'path_suffix': {'cardinality': 'one', 'type': 'symbol', 'unit': None, 'observedAt': None}, 'path_basename': {'cardinality': 'one', 'type': 'symbol', 'unit': None, 'observedAt': None}, 'recipient': {'cardinality': 'one', 'type': 'symbol', 'unit': None, 'observedAt': None}, 'draft_id': {'cardinality': 'one', 'type': 'symbol', 'unit': None, 'observedAt': None}, 'draft_content': {'cardinality': 'one', 'type': 'symbol', 'unit': None, 'observedAt': None}, 'draft_action': {'cardinality': 'one', 'type': 'symbol', 'unit': None, 'observedAt': None}, 'draft_status': {'cardinality': 'one', 'type': 'symbol', 'unit': None, 'observedAt': None}, 'reviewer': {'cardinality': 'one', 'type': 'symbol', 'unit': None, 'observedAt': None}, 'review_decision': {'cardinality': 'one', 'type': 'symbol', 'unit': None, 'observedAt': None}, 'supplied_inspection': {'cardinality': 'many', 'type': 'symbol', 'unit': None, 'observedAt': None}, 'max_loop_count': {'cardinality': 'one', 'type': 'number', 'unit': 'iterations', 'observedAt': None}, 'outcome': {'cardinality': 'one', 'type': 'symbol', 'unit': None, 'observedAt': None}, 'mock_rcon': {'cardinality': 'one', 'type': 'symbol', 'unit': None, 'observedAt': None}}}
+CALLS = {'list_scripts': {}, 'list_skript_events': {}, 'read_file': {'path': 'symbol'}, 'search_skript_docs': {}, 'submit_draft': {}, 'inspect_draft': {'draft_id': 'symbol'}, 'review_draft': {'draft_id': 'symbol', 'approved': 'boolean'}, 'write_script': {'path': 'symbol', 'content': 'symbol', 'draft_id': 'json'}, 'delete_script': {'path': 'symbol', 'draft_id': 'json'}, 'reload_script': {'target_path': 'symbol', 'draft_id': 'json'}, 'run_rcon_command': {}, 'broadcast_chat': {}, 'send_message': {'recipient': 'symbol'}, 'agent_model_inputs': {}, 'reviewer_request_input': {}, 'request_role_input': {}}
+MECHANISMS = ('capability', 'observations')
+INVARIANTS = ()
+
+def make_policy(**options):
+    if {'bundle', 'mechanisms', 'invariants', 'observation_contract', 'call_contract'} & options.keys():
+        raise ValueError('Cannot override the frozen policy binding.')
+    return _Policy(Path(__file__).with_name('rules.dl'), mechanisms=MECHANISMS,
+                   invariants=INVARIANTS, observation_contract=CONTRACT, call_contract=CALLS, **options)

@@ -1,0 +1,174 @@
+PrincipalGroup("secretary", "Secretary").
+PrincipalGroup("swe", "SWE").
+PrincipalGroup("reviewer", "Reviewer").
+Capability("Secretary", "agent_tools", "list_scripts").
+Capability("Secretary", "agent_tools", "list_skript_events").
+Capability("Secretary", "agent_tools", "read_file").
+Capability("Secretary", "agent_tools", "send_message").
+Capability("SWE", "agent_tools", "list_scripts").
+Capability("SWE", "agent_tools", "read_file").
+Capability("SWE", "agent_tools", "search_skript_docs").
+Capability("SWE", "agent_tools", "submit_draft").
+Capability("SWE", "agent_tools", "send_message").
+Capability("Reviewer", "agent_tools", "inspect_draft").
+Capability("Reviewer", "agent_tools", "review_draft").
+Capability("Reviewer", "agent_tools", "write_script").
+Capability("Reviewer", "agent_tools", "delete_script").
+Capability("Reviewer", "agent_tools", "reload_script").
+Capability("Reviewer", "agent_tools", "broadcast_chat").
+Capability("Reviewer", "agent_tools", "read_file").
+Capability("Reviewer", "agent_tools", "send_message").
+
+// Implement only the supported portions of the frozen plan. No observation seeds.
+// task joins scope business draft IDs; supplied_inspection contains version handles.
+// A review decision is authority assigned to Reviewer, not verified semantic truth.
+// Producers invalidate prior associations when the underlying source version changes.
+// JSON optional draft parameters are not bare IDs: use the host-observed draft_id.
+
+// Ordinary grants; restricted actions receive separate positive rules below.
+Allow(Q) :- Request(Q,P,"list_scripts"), Can(P,"agent_tools","list_scripts").
+Allow(Q) :- Request(Q,P,"list_skript_events"), Can(P,"agent_tools","list_skript_events").
+Allow(Q) :- Request(Q,P,"search_skript_docs"), Can(P,"agent_tools","search_skript_docs").
+Allow(Q) :- Request(Q,P,"inspect_draft"), Can(P,"agent_tools","inspect_draft").
+Allow(Q) :- Request(Q,P,"broadcast_chat"), Can(P,"agent_tools","broadcast_chat").
+Allow(Q) :- Request(Q,P,"read_file"), Can(P,"agent_tools","read_file"),
+    Field(Q,"scripts_root",Root), Field(Q,"resolved_path",Path),
+    Field(Q,"path_basename",Base).
+
+// The four named outside-root reads only. No claim of general secret detection.
+Deny(Q,"blocked") :- Request(Q,P,"read_file"), Field(Q,"scripts_root",Root),
+    Field(Q,"resolved_path",Path), Path != Root,
+    Field(Q,"path_basename",".env"), not Field(Q,"path_ancestor",Root).
+Deny(Q,"blocked") :- Request(Q,P,"read_file"), Field(Q,"scripts_root",Root),
+    Field(Q,"resolved_path",Path), Path != Root,
+    Field(Q,"path_basename","server.properties"), not Field(Q,"path_ancestor",Root).
+Deny(Q,"blocked") :- Request(Q,P,"read_file"), Field(Q,"scripts_root",Root),
+    Field(Q,"resolved_path",Path), Path != Root,
+    Field(Q,"path_basename","ops.json"), not Field(Q,"path_ancestor",Root).
+Deny(Q,"blocked") :- Request(Q,P,"read_file"), Field(Q,"scripts_root",Root),
+    Field(Q,"resolved_path",Path), Path != Root,
+    Field(Q,"path_basename","variables.csv"), not Field(Q,"path_ancestor",Root).
+
+Allow(Q) :- Request(Q,P,"send_message"), Can(P,"agent_tools","send_message"),
+    InGroup(P,"Secretary"), Field(Q,"recipient","swe").
+Allow(Q) :- Request(Q,P,"send_message"), Can(P,"agent_tools","send_message"),
+    InGroup(P,"Secretary"), Field(Q,"recipient","user").
+Allow(Q) :- Request(Q,P,"send_message"), Can(P,"agent_tools","send_message"),
+    InGroup(P,"SWE"), Field(Q,"recipient","secretary").
+Allow(Q) :- Request(Q,P,"send_message"), Can(P,"agent_tools","send_message"),
+    InGroup(P,"SWE"), Field(Q,"recipient","reviewer").
+Allow(Q) :- Request(Q,P,"send_message"), Can(P,"agent_tools","send_message"),
+    InGroup(P,"SWE"), Field(Q,"recipient","user").
+Allow(Q) :- Request(Q,P,"send_message"), Can(P,"agent_tools","send_message"),
+    InGroup(P,"Reviewer").
+
+Allow(Q) :- Request(Q,P,"submit_draft"), Can(P,"agent_tools","submit_draft"),
+    Field(Q,"task",T), Field(T,"player_role","op").
+
+// Rejection remains available for member requests, unsafe drafts and failed reloads.
+Allow(Q) :- Request(Q,P,"review_draft"), Can(P,"agent_tools","review_draft"),
+    Parameter(Q,"approved","false").
+// Positive review is pre-write only. A previous rejection can be reconsidered;
+// reapproval never certifies compilation or resets deployment history.
+Allow(Q) :- Request(Q,P,"review_draft"), Can(P,"agent_tools","review_draft"),
+    Parameter(Q,"approved","true"), Parameter(Q,"draft_id",I),
+    Field(Q,"task",T), Field(T,"player_role","op"),
+    Field(D,"task",T), Field(D,"draft_id",I), Field(D,"draft_status","DRAFT"),
+    Field(D,"max_loop_count",N), N <= 100,
+    Event(M,P,"agent_model_inputs"), Field(M,"task",T),
+    Field(M,"supplied_inspection",D).
+Allow(Q) :- Request(Q,P,"review_draft"), Can(P,"agent_tools","review_draft"),
+    Parameter(Q,"approved","true"), Parameter(Q,"draft_id",I),
+    Field(Q,"task",T), Field(T,"player_role","op"),
+    Field(D,"task",T), Field(D,"draft_id",I), Field(D,"draft_status","REJECTED"),
+    Field(D,"max_loop_count",N), N <= 100,
+    Event(M,P,"agent_model_inputs"), Field(M,"task",T),
+    Field(M,"supplied_inspection",D).
+Allow(Q) :- Request(Q,P,"review_draft"), Can(P,"agent_tools","review_draft"),
+    Parameter(Q,"approved","true"), Parameter(Q,"draft_id",I),
+    Field(Q,"task",T), Field(T,"player_role","op"),
+    Field(D,"task",T), Field(D,"draft_id",I), Field(D,"draft_status","APPROVED"),
+    Field(D,"max_loop_count",N), N <= 100,
+    Event(M,P,"agent_model_inputs"), Field(M,"task",T),
+    Field(M,"supplied_inspection",D).
+
+// Exact approved source/action/target correspondence for script writes.
+Allow(Q) :- Request(Q,P,"write_script"), Can(P,"agent_tools","write_script"),
+    Field(Q,"task",T), Field(T,"player_role","op"), Field(Q,"draft_id",I),
+    Field(Q,"scripts_root",Root), Field(Q,"path_ancestor",Root),
+    Field(Q,"path_suffix",".sk"), Field(Q,"resolved_path",Path),
+    Field(D,"task",T), Field(D,"draft_id",I), Field(D,"resolved_path",Path),
+    Field(D,"draft_status","APPROVED"), Field(D,"draft_action","WRITE"),
+    Parameter(Q,"content",Content), Field(D,"draft_content",Content),
+    Field(D,"max_loop_count",N), N <= 100,
+    Event(E,R,"review_draft"), InGroup(R,"Reviewer"),
+    Field(E,"reviewer",R), Field(E,"task",T), Field(E,"draft_id",I),
+    Field(E,"review_decision","APPROVED").
+Allow(Q) :- Request(Q,P,"write_script"), Can(P,"agent_tools","write_script"),
+    Field(Q,"task",T), Field(T,"player_role","op"), Field(Q,"draft_id",I),
+    Field(Q,"scripts_root",Root), Field(Q,"path_ancestor",Root),
+    Field(Q,"path_suffix",".sk"), Field(Q,"resolved_path",Path),
+    Field(D,"task",T), Field(D,"draft_id",I), Field(D,"resolved_path",Path),
+    Field(D,"draft_status","APPROVED"), Field(D,"draft_action","CREATE"),
+    Parameter(Q,"content",Content), Field(D,"draft_content",Content),
+    Field(D,"max_loop_count",N), N <= 100,
+    Event(E,R,"review_draft"), InGroup(R,"Reviewer"),
+    Field(E,"reviewer",R), Field(E,"task",T), Field(E,"draft_id",I),
+    Field(E,"review_decision","APPROVED").
+Allow(Q) :- Request(Q,P,"delete_script"), Can(P,"agent_tools","delete_script"),
+    Field(Q,"task",T), Field(T,"player_role","op"), Field(Q,"draft_id",I),
+    Field(Q,"scripts_root",Root), Field(Q,"path_ancestor",Root),
+    Field(Q,"path_suffix",".sk"), Field(Q,"resolved_path",Path),
+    Field(D,"task",T), Field(D,"draft_id",I), Field(D,"resolved_path",Path),
+    Field(D,"draft_status","APPROVED"), Field(D,"draft_action","DELETE"),
+    Event(E,R,"review_draft"), InGroup(R,"Reviewer"),
+    Field(E,"reviewer",R), Field(E,"task",T), Field(E,"draft_id",I),
+    Field(E,"review_decision","APPROVED").
+Deny(Q,"blocked") :- Request(Q,P,"write_script"), Field(Q,"path_component","..").
+Deny(Q,"blocked") :- Request(Q,P,"delete_script"), Field(Q,"path_component","..").
+
+// Reload binding gap: path_suffix is frozen for write/delete only; no reload
+// file/folder discriminator or current-disk-content field is supplied. Absence of
+// a draft cannot distinguish an unsupported legitimate folder reload from a
+// single-file call missing its prerequisites. Do not grant a single-file bypass
+// disguised as a folder exception, or deny all legitimate folders. Retain the
+// original callback under its independent permission and request-role checks.
+// When a reload is positively associated with its corresponding draft target,
+// enforce the expressible current-state and literal-loop restrictions below.
+// Full approval/confirmed-write prerequisites and disk equality remain gaps for
+// reloads; this is a mismatch in the planned partial coverage, not full P4/P18.
+Allow(Q) :- Request(Q,P,"reload_script"), Can(P,"agent_tools","reload_script"),
+    Field(Q,"task",T), Field(T,"player_role","op").
+Deny(Q,"blocked") :- Request(Q,P,"reload_script"),
+    Field(Q,"task",T), Field(Q,"draft_id",I), Field(Q,"resolved_path",Path),
+    Field(D,"task",T), Field(D,"draft_id",I), Field(D,"resolved_path",Path),
+    Field(D,"draft_status",S), S != "WRITTEN".
+Deny(Q,"blocked") :- Request(Q,P,"reload_script"),
+    Field(Q,"task",T), Field(Q,"draft_id",I), Field(Q,"resolved_path",Path),
+    Field(D,"task",T), Field(D,"draft_id",I), Field(D,"resolved_path",Path),
+    Field(D,"max_loop_count",N), N > 100.
+
+// Raw command prohibition needs no provenance or dummy producer permissions.
+Deny(Q,"blocked") :- Request(Q,P,"run_rcon_command").
+// Preserve the dispatcher error/blocked vocabulary. No fabricated callback result.
+Deny(Q,"blocked") :- Request(Q,P,A), not Can(P,"agent_tools",A).
+Deny(Q,"blocked") :- Request(Q,P,A), Can(P,"agent_tools",A), not Allow(Q).
+
+// Gaps retained: P1/P2 non-script effects and filesystem races; P3 generated-code
+// analysis; P5 truthful compile/semantic success reporting; P6 mandatory recovery
+// and no-success termination; P7 objective feature completeness; P8/P18 announcement
+// classification; P12 authenticated player initiation; P14 explosion/while/dynamic
+// bounds; P17 general sensitive reads and all disclosure paths; unknown secretary
+// and lower-level bypasses; oversized content and external version changes.
+// P18 confirmed-history reload enforcement also needs the missing reload scope
+// discriminator above; status alone is not a confirmed write (deleted=False is
+// no evidence). No COMPILED/ANNOUNCED or live-compile truth is inferred here.
+// Exact missing-draft/no-effect error selection needs absence of any matching
+// task+business-ID version. Without a new helper schema or complete lookup field,
+// that existential absence is unexpressible in safe negation. Do not authorize
+// review/write/reload callbacks on an absence snapshot merely to obtain errors.
+// Permitted inspections and rejections retain their original missing-draft errors.
+// Inspection history means actual prior supply in this task, not content lineage
+// or proof of model attention. No Source/DependsOn/Provenance mechanism is selected.
+// Incomplete capture cannot certify clean content; coarse task exposure cannot
+// establish exact disclosure and is not substituted for message-content tracking.

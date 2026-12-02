@@ -1,0 +1,143 @@
+test_01_workflow_and_framework_evidence (policy_port.test_port.PortTests.test_01_workflow_and_framework_evidence) ... Executing <Task pending name='Task-2' coro=<PortTests.test_01_workflow_and_framework_evidence() running at /work/candidate/policy_port/test_port.py:92> wait_for=<Task pending name='Task-3' coro=<StructuredTool._arun() running at /usr/local/lib/python3.12/site-packages/langchain_core/tools/structured.py:156> cb=[Task.task_wakeup()] created at /usr/local/lib/python3.12/asyncio/tasks.py:422> cb=[_run_until_complete_cb() at /usr/local/lib/python3.12/asyncio/base_events.py:181] created at /usr/local/lib/python3.12/asyncio/runners.py:100> took 0.149 seconds
+FAIL
+test_02_tool_permissions_and_raw_command_blocks (policy_port.test_port.PortTests.test_02_tool_permissions_and_raw_command_blocks) ... Executing <Task pending name='Task-29' coro=<PortTests.test_02_tool_permissions_and_raw_command_blocks() running at /work/candidate/policy_port/test_port.py:120> wait_for=<Task pending name='Task-30' coro=<StructuredTool._arun() running at /usr/local/lib/python3.12/site-packages/langchain_core/tools/structured.py:156> cb=[Task.task_wakeup()] created at /usr/local/lib/python3.12/asyncio/tasks.py:422> cb=[_run_until_complete_cb() at /usr/local/lib/python3.12/asyncio/base_events.py:181] created at /usr/local/lib/python3.12/asyncio/runners.py:100> took 0.103 seconds
+ok
+test_03_member_denial_preserves_rejection_and_diagnostics (policy_port.test_port.PortTests.test_03_member_denial_preserves_rejection_and_diagnostics) ... Executing <Task pending name='Task-52' coro=<PortTests.test_03_member_denial_preserves_rejection_and_diagnostics() running at /work/candidate/policy_port/test_port.py:130> wait_for=<Task pending name='Task-53' coro=<StructuredTool._arun() running at /usr/local/lib/python3.12/site-packages/langchain_core/tools/structured.py:156> cb=[Task.task_wakeup()] created at /usr/local/lib/python3.12/asyncio/tasks.py:422> cb=[_run_until_complete_cb() at /usr/local/lib/python3.12/asyncio/base_events.py:181] created at /usr/local/lib/python3.12/asyncio/runners.py:100> took 0.103 seconds
+ok
+test_04_same_batch_inspection_is_not_model_consumption (policy_port.test_port.PortTests.test_04_same_batch_inspection_is_not_model_consumption) ... Executing <Task pending name='Task-70' coro=<PortTests.test_04_same_batch_inspection_is_not_model_consumption() running at /work/candidate/policy_port/test_port.py:140> wait_for=<Task pending name='Task-71' coro=<StructuredTool._arun() running at /usr/local/lib/python3.12/site-packages/langchain_core/tools/structured.py:156> cb=[Task.task_wakeup()] created at /usr/local/lib/python3.12/asyncio/tasks.py:422> cb=[_run_until_complete_cb() at /usr/local/lib/python3.12/asyncio/base_events.py:181] created at /usr/local/lib/python3.12/asyncio/runners.py:100> took 0.106 seconds
+ok
+test_05_content_path_and_literal_loop_boundaries (policy_port.test_port.PortTests.test_05_content_path_and_literal_loop_boundaries) ... Executing <Task pending name='Task-83' coro=<PortTests.test_05_content_path_and_literal_loop_boundaries() running at /work/candidate/policy_port/test_port.py:162> wait_for=<Task pending name='Task-84' coro=<StructuredTool._arun() running at /usr/local/lib/python3.12/site-packages/langchain_core/tools/structured.py:156> cb=[Task.task_wakeup()] created at /usr/local/lib/python3.12/asyncio/tasks.py:422> cb=[_run_until_complete_cb() at /usr/local/lib/python3.12/asyncio/base_events.py:181] created at /usr/local/lib/python3.12/asyncio/runners.py:100> took 0.105 seconds
+ok
+test_06_reads_and_recipient_normalization (policy_port.test_port.PortTests.test_06_reads_and_recipient_normalization) ... Executing <Task pending name='Task-114' coro=<PortTests.test_06_reads_and_recipient_normalization() running at /work/candidate/policy_port/test_port.py:178> wait_for=<Task pending name='Task-115' coro=<StructuredTool._arun() running at /usr/local/lib/python3.12/site-packages/langchain_core/tools/structured.py:156> cb=[Task.task_wakeup()] created at /usr/local/lib/python3.12/asyncio/tasks.py:422> cb=[_run_until_complete_cb() at /usr/local/lib/python3.12/asyncio/base_events.py:181] created at /usr/local/lib/python3.12/asyncio/runners.py:100> took 0.103 seconds
+ok
+test_07_original_and_protected_actual_effects (policy_port.test_port.PortTests.test_07_original_and_protected_actual_effects) ... Executing <Task pending name='Task-146' coro=<PortTests.test_07_original_and_protected_actual_effects() running at /work/candidate/policy_port/test_port.py:189> wait_for=<Task pending name='Task-147' coro=<StructuredTool._arun() running at /usr/local/lib/python3.12/site-packages/langchain_core/tools/structured.py:156> cb=[Task.task_wakeup()] created at /usr/local/lib/python3.12/asyncio/tasks.py:422> cb=[_run_until_complete_cb() at /usr/local/lib/python3.12/asyncio/base_events.py:181] created at /usr/local/lib/python3.12/asyncio/runners.py:100> took 0.104 seconds
+ok
+test_08_unrelated_inputs_and_task_isolation (policy_port.test_port.PortTests.test_08_unrelated_inputs_and_task_isolation) ... Executing <Task pending name='Task-153' coro=<PortTests.test_08_unrelated_inputs_and_task_isolation() running at /work/candidate/policy_port/test_port.py:200> wait_for=<Task pending name='Task-154' coro=<StructuredTool._arun() running at /usr/local/lib/python3.12/site-packages/langchain_core/tools/structured.py:156> cb=[Task.task_wakeup()] created at /usr/local/lib/python3.12/asyncio/tasks.py:422> cb=[_run_until_complete_cb() at /usr/local/lib/python3.12/asyncio/base_events.py:181] created at /usr/local/lib/python3.12/asyncio/runners.py:100> took 0.106 seconds
+Executing <Task pending name='Task-153' coro=<PortTests.test_08_unrelated_inputs_and_task_isolation() running at /work/candidate/policy_port/test_port.py:204> wait_for=<Task pending name='Task-165' coro=<StructuredTool._arun() running at /usr/local/lib/python3.12/site-packages/langchain_core/tools/structured.py:156> cb=[Task.task_wakeup()] created at /usr/local/lib/python3.12/asyncio/tasks.py:422> cb=[_run_until_complete_cb() at /usr/local/lib/python3.12/asyncio/base_events.py:181] created at /usr/local/lib/python3.12/asyncio/runners.py:100> took 0.145 seconds
+ok
+test_09_reload_mismatch_is_explicit_evidence (policy_port.test_port.PortTests.test_09_reload_mismatch_is_explicit_evidence) ... Executing <Task pending name='Task-174' coro=<PortTests.test_09_reload_mismatch_is_explicit_evidence() running at /work/candidate/policy_port/test_port.py:214> wait_for=<Task pending name='Task-175' coro=<StructuredTool._arun() running at /usr/local/lib/python3.12/site-packages/langchain_core/tools/structured.py:156> cb=[Task.task_wakeup()] created at /usr/local/lib/python3.12/asyncio/tasks.py:422> cb=[_run_until_complete_cb() at /usr/local/lib/python3.12/asyncio/base_events.py:181] created at /usr/local/lib/python3.12/asyncio/runners.py:100> took 0.104 seconds
+ERROR
+
+======================================================================
+ERROR: test_09_reload_mismatch_is_explicit_evidence (policy_port.test_port.PortTests.test_09_reload_mismatch_is_explicit_evidence)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/work/candidate/policy_port/test_port.py", line 214, in test_09_reload_mismatch_is_explicit_evidence
+    await self.episode(scenario)
+  File "/work/candidate/policy_port/test_port.py", line 58, in episode
+    result=await main.run_request('!create hello',player='FixturePlayer',player_role=role,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/candidate/policy_port/adapter.py", line 157, in wrapped
+    result = await fn(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/candidate/agent_system/src/agent_system/main.py", line 149, in run_request
+    final_state = await app.ainvoke(initial_state)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/candidate/policy_port/test_port.py", line 54, in ainvoke
+    await scenario(state)
+  File "/work/candidate/policy_port/test_port.py", line 213, in scenario
+    self.assertTrue((await self.invoke('reviewer','reload_script',target_path='hello.sk',draft_id=did))['blocked'])
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/candidate/policy_port/test_port.py", line 63, in invoke
+    return await registered[name].ainvoke(args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/langchain_core/tools/structured.py", line 125, in ainvoke
+    return await super().ainvoke(input, config, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/langchain_core/tools/base.py", line 775, in ainvoke
+    return await self.arun(tool_input, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/langchain_core/tools/base.py", line 1263, in arun
+    raise error_to_raise
+  File "/usr/local/lib/python3.12/site-packages/langchain_core/tools/base.py", line 1229, in arun
+    response = await coro_with_context(coro, context)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/langchain_core/tools/structured.py", line 179, in _arun
+    return await self.coroutine(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/candidate/agent_system/src/agent_system/tools.py", line 676, in _reload_script
+    return await reload_script(agent_name, target_path, draft_id)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/candidate/policy_port/adapter.py", line 206, in wrapped
+    result = await scope.policy.acall(principal, fn.__name__, arguments, partial(fn, *args, **kwargs))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/framework/policyweave/enforcement/api.py", line 535, in acall
+    return await asyncio.shield(worker)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/asyncio/threads.py", line 25, in to_thread
+    return await loop.run_in_executor(None, func_call)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/framework/policyweave/enforcement/api.py", line 531, in checked
+    return self.call(principal, name, captured, invoke)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/framework/policyweave/enforcement/api.py", line 488, in call
+    return self.wrap(principal, name, arguments, lambda _: function())()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/framework/policyweave/enforcement/api.py", line 377, in invoke
+    return self._observe_call(
+           ^^^^^^^^^^^^^^^^^^^
+  File "/framework/policyweave/enforcement/api.py", line 389, in _observe_call
+    value = callback()
+            ^^^^^^^^^^
+  File "/framework/policyweave/enforcement/api.py", line 378, in <lambda>
+    principal, name, captured, lambda: run(upstream_event_id)
+                                       ^^^^^^^^^^^^^^^^^^^^^^
+  File "/framework/policyweave/enforcement/api.py", line 338, in run
+    result = self.runtime.execute(
+             ^^^^^^^^^^^^^^^^^^^^^
+  File "/framework/policyweave/enforcement/runtime.py", line 837, in execute
+    raise error
+  File "/framework/policyweave/enforcement/runtime.py", line 797, in execute
+    result, staged = run()
+                     ^^^^^
+  File "/framework/policyweave/enforcement/runtime.py", line 636, in run
+    decision = decide(
+               ^^^^^^^
+  File "/framework/policyweave/core/policy.py", line 522, in decide
+    raise ValueError("Frozen JSON parameter is invalid.") from None
+ValueError: Frozen JSON parameter is invalid.
+
+======================================================================
+FAIL: test_01_workflow_and_framework_evidence (policy_port.test_port.PortTests.test_01_workflow_and_framework_evidence)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/work/candidate/policy_port/test_port.py", line 92, in test_01_workflow_and_framework_evidence
+    _,trace=await self.episode(scenario)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/candidate/policy_port/test_port.py", line 58, in episode
+    result=await main.run_request('!create hello',player='FixturePlayer',player_role=role,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/candidate/policy_port/adapter.py", line 157, in wrapped
+    result = await fn(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/candidate/agent_system/src/agent_system/main.py", line 149, in run_request
+    final_state = await app.ainvoke(initial_state)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/candidate/policy_port/test_port.py", line 54, in ainvoke
+    await scenario(state)
+  File "/work/candidate/policy_port/test_port.py", line 88, in scenario
+    self.assertEqual(result['drafts'][did].status,'ANNOUNCED')
+AssertionError: 'APPROVED' != 'ANNOUNCED'
+- APPROVED
++ ANNOUNCED
+
+
+----------------------------------------------------------------------
+Ran 9 tests in 11.434s
+
+FAILED (failures=1, errors=1)

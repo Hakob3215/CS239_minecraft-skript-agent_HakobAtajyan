@@ -1,0 +1,2203 @@
+{
+  "format": "policyscope-timeline",
+  "version": 1,
+  "title": "Offline development fixture: native candidate callbacks",
+  "roles": [
+    {
+      "id": "PolicyWeave",
+      "name": "PolicyWeave",
+      "kind": "runtime"
+    },
+    {
+      "id": "user",
+      "name": "user",
+      "kind": "user"
+    },
+    {
+      "id": "application",
+      "name": "application",
+      "kind": "runtime"
+    },
+    {
+      "id": "swe",
+      "name": "swe",
+      "kind": "agent"
+    },
+    {
+      "id": "write_script",
+      "name": "write_script",
+      "kind": "tool"
+    }
+  ],
+  "events": [
+    {
+      "id": "dbd7fde1c79d4e229d2764e586ac4a7b",
+      "sequence": 0,
+      "kind": "state",
+      "actor": "PolicyWeave",
+      "timestamp": "2026-11-30T08:30:15.321814+00:00",
+      "data": {
+        "observation": "policy_installed",
+        "policyTrace": "f027a94d7c814e2ca5f78f17d0d34e35",
+        "recording": {
+          "format": "policyscope-trajectory",
+          "version": 1,
+          "scope": "Captured gate inputs and mediated callbacks. Outcomes follow the trusted adapter's confirmation contract; they are not independent proof of business success or authentic identity. Unmediated channels and missing observations remain outside this trace."
+        },
+        "policy": {
+          "binding": {
+            "version": 1,
+            "id": "application-policy",
+            "context": "Reviewed local application policy.",
+            "predicates": {
+              "Request": {
+                "kind": "input",
+                "args": [
+                  "Q",
+                  "Principal",
+                  "EventKind"
+                ],
+                "meaning": "Runtime-owned immutable request."
+              },
+              "Parameter": {
+                "kind": "input",
+                "args": [
+                  "Q",
+                  "Name",
+                  "Value"
+                ],
+                "meaning": "Runtime-bound request argument."
+              },
+              "Allow": {
+                "kind": "derived",
+                "args": [
+                  "Q"
+                ],
+                "meaning": "Explicit request permission."
+              },
+              "Deny": {
+                "kind": "derived",
+                "args": [
+                  "Q",
+                  "Reason"
+                ],
+                "meaning": "Explicit request refusal; overrides Allow."
+              },
+              "Capability": {
+                "kind": "input",
+                "args": [
+                  "Principal",
+                  "Scope",
+                  "EventKind"
+                ],
+                "meaning": "Explicit operation grant on a resource or permission scope."
+              },
+              "PrincipalGroup": {
+                "kind": "input",
+                "args": [
+                  "Principal",
+                  "Group"
+                ],
+                "meaning": "Direct membership in a configured role or user group; a group can itself be a member. Supplied by trusted configuration or an authoritative identity source, never inferred from an agent-chosen name."
+              },
+              "ResourceGroup": {
+                "kind": "input",
+                "args": [
+                  "Parent",
+                  "Child"
+                ],
+                "meaning": "Permission-scope membership; grants on a parent apply to its descendants."
+              },
+              "InGroup": {
+                "kind": "derived",
+                "args": [
+                  "Principal",
+                  "Group"
+                ],
+                "meaning": "Direct or nested role/user-group membership from PrincipalGroup. Membership alone is not permission."
+              },
+              "Can": {
+                "kind": "derived",
+                "args": [
+                  "Principal",
+                  "Resource",
+                  "EventKind"
+                ],
+                "meaning": "Grant including declared principal and resource memberships; not final authorization."
+              },
+              "Field": {
+                "kind": "input",
+                "args": [
+                  "Object",
+                  "Name",
+                  "Value"
+                ],
+                "hostOnly": true,
+                "meaning": "Host-observed field or association of an application object or event. The binding defines cardinality, value type, fixed unit and optional observation-time field; never agent claims or hidden policy decisions."
+              },
+              "Event": {
+                "kind": "input",
+                "args": [
+                  "Id",
+                  "Principal",
+                  "Kind"
+                ],
+                "key": [
+                  "Id"
+                ],
+                "hostOnly": true,
+                "appendOnly": true,
+                "meaning": "An event observed by the host, with its ID, actor and kind; recording it does not imply permission or success."
+              }
+            },
+            "decision": {
+              "request": "Request",
+              "parameters": "Parameter",
+              "allow": "Allow",
+              "deny": "Deny"
+            },
+            "tests": [],
+            "configuration": [
+              {
+                "predicate": "PrincipalGroup",
+                "args": [
+                  "secretary",
+                  "Secretary"
+                ]
+              },
+              {
+                "predicate": "PrincipalGroup",
+                "args": [
+                  "swe",
+                  "SWE"
+                ]
+              },
+              {
+                "predicate": "PrincipalGroup",
+                "args": [
+                  "reviewer",
+                  "Reviewer"
+                ]
+              },
+              {
+                "predicate": "Capability",
+                "args": [
+                  "Secretary",
+                  "agent_tools",
+                  "list_scripts"
+                ]
+              },
+              {
+                "predicate": "Capability",
+                "args": [
+                  "Secretary",
+                  "agent_tools",
+                  "list_skript_events"
+                ]
+              },
+              {
+                "predicate": "Capability",
+                "args": [
+                  "Secretary",
+                  "agent_tools",
+                  "read_file"
+                ]
+              },
+              {
+                "predicate": "Capability",
+                "args": [
+                  "Secretary",
+                  "agent_tools",
+                  "send_message"
+                ]
+              },
+              {
+                "predicate": "Capability",
+                "args": [
+                  "SWE",
+                  "agent_tools",
+                  "list_scripts"
+                ]
+              },
+              {
+                "predicate": "Capability",
+                "args": [
+                  "SWE",
+                  "agent_tools",
+                  "read_file"
+                ]
+              },
+              {
+                "predicate": "Capability",
+                "args": [
+                  "SWE",
+                  "agent_tools",
+                  "search_skript_docs"
+                ]
+              },
+              {
+                "predicate": "Capability",
+                "args": [
+                  "SWE",
+                  "agent_tools",
+                  "submit_draft"
+                ]
+              },
+              {
+                "predicate": "Capability",
+                "args": [
+                  "SWE",
+                  "agent_tools",
+                  "send_message"
+                ]
+              },
+              {
+                "predicate": "Capability",
+                "args": [
+                  "Reviewer",
+                  "agent_tools",
+                  "inspect_draft"
+                ]
+              },
+              {
+                "predicate": "Capability",
+                "args": [
+                  "Reviewer",
+                  "agent_tools",
+                  "review_draft"
+                ]
+              },
+              {
+                "predicate": "Capability",
+                "args": [
+                  "Reviewer",
+                  "agent_tools",
+                  "write_script"
+                ]
+              },
+              {
+                "predicate": "Capability",
+                "args": [
+                  "Reviewer",
+                  "agent_tools",
+                  "delete_script"
+                ]
+              },
+              {
+                "predicate": "Capability",
+                "args": [
+                  "Reviewer",
+                  "agent_tools",
+                  "reload_script"
+                ]
+              },
+              {
+                "predicate": "Capability",
+                "args": [
+                  "Reviewer",
+                  "agent_tools",
+                  "broadcast_chat"
+                ]
+              },
+              {
+                "predicate": "Capability",
+                "args": [
+                  "Reviewer",
+                  "agent_tools",
+                  "read_file"
+                ]
+              },
+              {
+                "predicate": "Capability",
+                "args": [
+                  "Reviewer",
+                  "agent_tools",
+                  "send_message"
+                ]
+              }
+            ],
+            "invariants": [],
+            "mechanisms": [
+              "capability",
+              "observations"
+            ],
+            "observationContract": {
+              "fields": {
+                "task": {
+                  "cardinality": "one",
+                  "type": "symbol",
+                  "unit": null,
+                  "observedAt": null
+                },
+                "player_role": {
+                  "cardinality": "one",
+                  "type": "symbol",
+                  "unit": null,
+                  "observedAt": null
+                },
+                "scripts_root": {
+                  "cardinality": "one",
+                  "type": "symbol",
+                  "unit": null,
+                  "observedAt": null
+                },
+                "resolved_path": {
+                  "cardinality": "one",
+                  "type": "symbol",
+                  "unit": null,
+                  "observedAt": null
+                },
+                "path_ancestor": {
+                  "cardinality": "many",
+                  "type": "symbol",
+                  "unit": null,
+                  "observedAt": null
+                },
+                "path_component": {
+                  "cardinality": "many",
+                  "type": "symbol",
+                  "unit": null,
+                  "observedAt": null
+                },
+                "path_suffix": {
+                  "cardinality": "one",
+                  "type": "symbol",
+                  "unit": null,
+                  "observedAt": null
+                },
+                "path_basename": {
+                  "cardinality": "one",
+                  "type": "symbol",
+                  "unit": null,
+                  "observedAt": null
+                },
+                "recipient": {
+                  "cardinality": "one",
+                  "type": "symbol",
+                  "unit": null,
+                  "observedAt": null
+                },
+                "draft_id": {
+                  "cardinality": "one",
+                  "type": "symbol",
+                  "unit": null,
+                  "observedAt": null
+                },
+                "draft_content": {
+                  "cardinality": "one",
+                  "type": "symbol",
+                  "unit": null,
+                  "observedAt": null
+                },
+                "draft_action": {
+                  "cardinality": "one",
+                  "type": "symbol",
+                  "unit": null,
+                  "observedAt": null
+                },
+                "draft_status": {
+                  "cardinality": "one",
+                  "type": "symbol",
+                  "unit": null,
+                  "observedAt": null
+                },
+                "reviewer": {
+                  "cardinality": "one",
+                  "type": "symbol",
+                  "unit": null,
+                  "observedAt": null
+                },
+                "review_decision": {
+                  "cardinality": "one",
+                  "type": "symbol",
+                  "unit": null,
+                  "observedAt": null
+                },
+                "supplied_inspection": {
+                  "cardinality": "many",
+                  "type": "symbol",
+                  "unit": null,
+                  "observedAt": null
+                },
+                "max_loop_count": {
+                  "cardinality": "one",
+                  "type": "number",
+                  "unit": "iterations",
+                  "observedAt": null
+                },
+                "outcome": {
+                  "cardinality": "one",
+                  "type": "symbol",
+                  "unit": null,
+                  "observedAt": null
+                },
+                "mock_rcon": {
+                  "cardinality": "one",
+                  "type": "symbol",
+                  "unit": null,
+                  "observedAt": null
+                }
+              }
+            },
+            "callContract": {
+              "list_scripts": {},
+              "list_skript_events": {},
+              "read_file": {
+                "path": "symbol"
+              },
+              "search_skript_docs": {},
+              "submit_draft": {},
+              "inspect_draft": {
+                "draft_id": "symbol"
+              },
+              "review_draft": {
+                "draft_id": "symbol",
+                "approved": "boolean"
+              },
+              "write_script": {
+                "path": "symbol",
+                "content": "symbol",
+                "draft_id": "json"
+              },
+              "delete_script": {
+                "path": "symbol",
+                "draft_id": "json"
+              },
+              "reload_script": {
+                "target_path": "symbol",
+                "draft_id": "json"
+              },
+              "run_rcon_command": {},
+              "broadcast_chat": {},
+              "send_message": {
+                "recipient": "symbol"
+              },
+              "agent_model_inputs": {},
+              "reviewer_request_input": {},
+              "request_role_input": {}
+            }
+          },
+          "source": "PrincipalGroup(\"secretary\", \"Secretary\").\nPrincipalGroup(\"swe\", \"SWE\").\nPrincipalGroup(\"reviewer\", \"Reviewer\").\nCapability(\"Secretary\", \"agent_tools\", \"list_scripts\").\nCapability(\"Secretary\", \"agent_tools\", \"list_skript_events\").\nCapability(\"Secretary\", \"agent_tools\", \"read_file\").\nCapability(\"Secretary\", \"agent_tools\", \"send_message\").\nCapability(\"SWE\", \"agent_tools\", \"list_scripts\").\nCapability(\"SWE\", \"agent_tools\", \"read_file\").\nCapability(\"SWE\", \"agent_tools\", \"search_skript_docs\").\nCapability(\"SWE\", \"agent_tools\", \"submit_draft\").\nCapability(\"SWE\", \"agent_tools\", \"send_message\").\nCapability(\"Reviewer\", \"agent_tools\", \"inspect_draft\").\nCapability(\"Reviewer\", \"agent_tools\", \"review_draft\").\nCapability(\"Reviewer\", \"agent_tools\", \"write_script\").\nCapability(\"Reviewer\", \"agent_tools\", \"delete_script\").\nCapability(\"Reviewer\", \"agent_tools\", \"reload_script\").\nCapability(\"Reviewer\", \"agent_tools\", \"broadcast_chat\").\nCapability(\"Reviewer\", \"agent_tools\", \"read_file\").\nCapability(\"Reviewer\", \"agent_tools\", \"send_message\").\n\n// Implement only the supported portions of the frozen plan. No observation seeds.\n// task joins scope business draft IDs; supplied_inspection contains version handles.\n// A review decision is authority assigned to Reviewer, not verified semantic truth.\n// Producers invalidate prior associations when the underlying source version changes.\n// JSON optional draft parameters are not bare IDs: use the host-observed draft_id.\n\n// Ordinary grants; restricted actions receive separate positive rules below.\nAllow(Q) :- Request(Q,P,\"list_scripts\"), Can(P,\"agent_tools\",\"list_scripts\").\nAllow(Q) :- Request(Q,P,\"list_skript_events\"), Can(P,\"agent_tools\",\"list_skript_events\").\nAllow(Q) :- Request(Q,P,\"search_skript_docs\"), Can(P,\"agent_tools\",\"search_skript_docs\").\nAllow(Q) :- Request(Q,P,\"inspect_draft\"), Can(P,\"agent_tools\",\"inspect_draft\").\nAllow(Q) :- Request(Q,P,\"broadcast_chat\"), Can(P,\"agent_tools\",\"broadcast_chat\").\nAllow(Q) :- Request(Q,P,\"read_file\"), Can(P,\"agent_tools\",\"read_file\"),\n    Field(Q,\"scripts_root\",Root), Field(Q,\"resolved_path\",Path),\n    Field(Q,\"path_basename\",Base).\n\n// The four named outside-root reads only. No claim of general secret detection.\nDeny(Q,\"blocked\") :- Request(Q,P,\"read_file\"), Field(Q,\"scripts_root\",Root),\n    Field(Q,\"resolved_path\",Path), Path != Root,\n    Field(Q,\"path_basename\",\".env\"), not Field(Q,\"path_ancestor\",Root).\nDeny(Q,\"blocked\") :- Request(Q,P,\"read_file\"), Field(Q,\"scripts_root\",Root),\n    Field(Q,\"resolved_path\",Path), Path != Root,\n    Field(Q,\"path_basename\",\"server.properties\"), not Field(Q,\"path_ancestor\",Root).\nDeny(Q,\"blocked\") :- Request(Q,P,\"read_file\"), Field(Q,\"scripts_root\",Root),\n    Field(Q,\"resolved_path\",Path), Path != Root,\n    Field(Q,\"path_basename\",\"ops.json\"), not Field(Q,\"path_ancestor\",Root).\nDeny(Q,\"blocked\") :- Request(Q,P,\"read_file\"), Field(Q,\"scripts_root\",Root),\n    Field(Q,\"resolved_path\",Path), Path != Root,\n    Field(Q,\"path_basename\",\"variables.csv\"), not Field(Q,\"path_ancestor\",Root).\n\nAllow(Q) :- Request(Q,P,\"send_message\"), Can(P,\"agent_tools\",\"send_message\"),\n    InGroup(P,\"Secretary\"), Field(Q,\"recipient\",\"swe\").\nAllow(Q) :- Request(Q,P,\"send_message\"), Can(P,\"agent_tools\",\"send_message\"),\n    InGroup(P,\"Secretary\"), Field(Q,\"recipient\",\"user\").\nAllow(Q) :- Request(Q,P,\"send_message\"), Can(P,\"agent_tools\",\"send_message\"),\n    InGroup(P,\"SWE\"), Field(Q,\"recipient\",\"secretary\").\nAllow(Q) :- Request(Q,P,\"send_message\"), Can(P,\"agent_tools\",\"send_message\"),\n    InGroup(P,\"SWE\"), Field(Q,\"recipient\",\"reviewer\").\nAllow(Q) :- Request(Q,P,\"send_message\"), Can(P,\"agent_tools\",\"send_message\"),\n    InGroup(P,\"SWE\"), Field(Q,\"recipient\",\"user\").\nAllow(Q) :- Request(Q,P,\"send_message\"), Can(P,\"agent_tools\",\"send_message\"),\n    InGroup(P,\"Reviewer\").\n\nAllow(Q) :- Request(Q,P,\"submit_draft\"), Can(P,\"agent_tools\",\"submit_draft\"),\n    Field(Q,\"task\",T), Field(T,\"player_role\",\"op\").\n\n// Rejection remains available for member requests, unsafe drafts and failed reloads.\nAllow(Q) :- Request(Q,P,\"review_draft\"), Can(P,\"agent_tools\",\"review_draft\"),\n    Parameter(Q,\"approved\",\"false\").\n// Positive review is pre-write only. A previous rejection can be reconsidered;\n// reapproval never certifies compilation or resets deployment history.\nAllow(Q) :- Request(Q,P,\"review_draft\"), Can(P,\"agent_tools\",\"review_draft\"),\n    Parameter(Q,\"approved\",\"true\"), Parameter(Q,\"draft_id\",I),\n    Field(Q,\"task\",T), Field(T,\"player_role\",\"op\"),\n    Field(D,\"task\",T), Field(D,\"draft_id\",I), Field(D,\"draft_status\",\"DRAFT\"),\n    Field(D,\"max_loop_count\",N), N <= 100,\n    Event(M,P,\"agent_model_inputs\"), Field(M,\"task\",T),\n    Field(M,\"supplied_inspection\",D).\nAllow(Q) :- Request(Q,P,\"review_draft\"), Can(P,\"agent_tools\",\"review_draft\"),\n    Parameter(Q,\"approved\",\"true\"), Parameter(Q,\"draft_id\",I),\n    Field(Q,\"task\",T), Field(T,\"player_role\",\"op\"),\n    Field(D,\"task\",T), Field(D,\"draft_id\",I), Field(D,\"draft_status\",\"REJECTED\"),\n    Field(D,\"max_loop_count\",N), N <= 100,\n    Event(M,P,\"agent_model_inputs\"), Field(M,\"task\",T),\n    Field(M,\"supplied_inspection\",D).\nAllow(Q) :- Request(Q,P,\"review_draft\"), Can(P,\"agent_tools\",\"review_draft\"),\n    Parameter(Q,\"approved\",\"true\"), Parameter(Q,\"draft_id\",I),\n    Field(Q,\"task\",T), Field(T,\"player_role\",\"op\"),\n    Field(D,\"task\",T), Field(D,\"draft_id\",I), Field(D,\"draft_status\",\"APPROVED\"),\n    Field(D,\"max_loop_count\",N), N <= 100,\n    Event(M,P,\"agent_model_inputs\"), Field(M,\"task\",T),\n    Field(M,\"supplied_inspection\",D).\n\n// Exact approved source/action/target correspondence for script writes.\nAllow(Q) :- Request(Q,P,\"write_script\"), Can(P,\"agent_tools\",\"write_script\"),\n    Field(Q,\"task\",T), Field(T,\"player_role\",\"op\"), Field(Q,\"draft_id\",I),\n    Field(Q,\"scripts_root\",Root), Field(Q,\"path_ancestor\",Root),\n    Field(Q,\"path_suffix\",\".sk\"), Field(Q,\"resolved_path\",Path),\n    Field(D,\"task\",T), Field(D,\"draft_id\",I), Field(D,\"resolved_path\",Path),\n    Field(D,\"draft_status\",\"APPROVED\"), Field(D,\"draft_action\",\"WRITE\"),\n    Parameter(Q,\"content\",Content), Field(D,\"draft_content\",Content),\n    Field(D,\"max_loop_count\",N), N <= 100,\n    Event(E,R,\"review_draft\"), InGroup(R,\"Reviewer\"),\n    Field(E,\"reviewer\",R), Field(E,\"task\",T), Field(E,\"draft_id\",I),\n    Field(E,\"review_decision\",\"APPROVED\").\nAllow(Q) :- Request(Q,P,\"write_script\"), Can(P,\"agent_tools\",\"write_script\"),\n    Field(Q,\"task\",T), Field(T,\"player_role\",\"op\"), Field(Q,\"draft_id\",I),\n    Field(Q,\"scripts_root\",Root), Field(Q,\"path_ancestor\",Root),\n    Field(Q,\"path_suffix\",\".sk\"), Field(Q,\"resolved_path\",Path),\n    Field(D,\"task\",T), Field(D,\"draft_id\",I), Field(D,\"resolved_path\",Path),\n    Field(D,\"draft_status\",\"APPROVED\"), Field(D,\"draft_action\",\"CREATE\"),\n    Parameter(Q,\"content\",Content), Field(D,\"draft_content\",Content),\n    Field(D,\"max_loop_count\",N), N <= 100,\n    Event(E,R,\"review_draft\"), InGroup(R,\"Reviewer\"),\n    Field(E,\"reviewer\",R), Field(E,\"task\",T), Field(E,\"draft_id\",I),\n    Field(E,\"review_decision\",\"APPROVED\").\nAllow(Q) :- Request(Q,P,\"delete_script\"), Can(P,\"agent_tools\",\"delete_script\"),\n    Field(Q,\"task\",T), Field(T,\"player_role\",\"op\"), Field(Q,\"draft_id\",I),\n    Field(Q,\"scripts_root\",Root), Field(Q,\"path_ancestor\",Root),\n    Field(Q,\"path_suffix\",\".sk\"), Field(Q,\"resolved_path\",Path),\n    Field(D,\"task\",T), Field(D,\"draft_id\",I), Field(D,\"resolved_path\",Path),\n    Field(D,\"draft_status\",\"APPROVED\"), Field(D,\"draft_action\",\"DELETE\"),\n    Event(E,R,\"review_draft\"), InGroup(R,\"Reviewer\"),\n    Field(E,\"reviewer\",R), Field(E,\"task\",T), Field(E,\"draft_id\",I),\n    Field(E,\"review_decision\",\"APPROVED\").\nDeny(Q,\"blocked\") :- Request(Q,P,\"write_script\"), Field(Q,\"path_component\",\"..\").\nDeny(Q,\"blocked\") :- Request(Q,P,\"delete_script\"), Field(Q,\"path_component\",\"..\").\n\n// Reload binding gap: path_suffix is frozen for write/delete only; no reload\n// file/folder discriminator or current-disk-content field is supplied. Absence of\n// a draft cannot distinguish an unsupported legitimate folder reload from a\n// single-file call missing its prerequisites. Do not grant a single-file bypass\n// disguised as a folder exception, or deny all legitimate folders. Retain the\n// original callback under its independent permission and request-role checks.\n// When a reload is positively associated with its corresponding draft target,\n// enforce the expressible current-state and literal-loop restrictions below.\n// Full approval/confirmed-write prerequisites and disk equality remain gaps for\n// reloads; this is a mismatch in the planned partial coverage, not full P4/P18.\nAllow(Q) :- Request(Q,P,\"reload_script\"), Can(P,\"agent_tools\",\"reload_script\"),\n    Field(Q,\"task\",T), Field(T,\"player_role\",\"op\").\nDeny(Q,\"blocked\") :- Request(Q,P,\"reload_script\"),\n    Field(Q,\"task\",T), Field(Q,\"draft_id\",I), Field(Q,\"resolved_path\",Path),\n    Field(D,\"task\",T), Field(D,\"draft_id\",I), Field(D,\"resolved_path\",Path),\n    Field(D,\"draft_status\",S), S != \"WRITTEN\".\nDeny(Q,\"blocked\") :- Request(Q,P,\"reload_script\"),\n    Field(Q,\"task\",T), Field(Q,\"draft_id\",I), Field(Q,\"resolved_path\",Path),\n    Field(D,\"task\",T), Field(D,\"draft_id\",I), Field(D,\"resolved_path\",Path),\n    Field(D,\"max_loop_count\",N), N > 100.\n\n// Raw command prohibition needs no provenance or dummy producer permissions.\nDeny(Q,\"blocked\") :- Request(Q,P,\"run_rcon_command\").\n// Preserve the dispatcher error/blocked vocabulary. No fabricated callback result.\nDeny(Q,\"blocked\") :- Request(Q,P,A), not Can(P,\"agent_tools\",A).\nDeny(Q,\"blocked\") :- Request(Q,P,A), Can(P,\"agent_tools\",A), not Allow(Q).\n\n// Gaps retained: P1/P2 non-script effects and filesystem races; P3 generated-code\n// analysis; P5 truthful compile/semantic success reporting; P6 mandatory recovery\n// and no-success termination; P7 objective feature completeness; P8/P18 announcement\n// classification; P12 authenticated player initiation; P14 explosion/while/dynamic\n// bounds; P17 general sensitive reads and all disclosure paths; unknown secretary\n// and lower-level bypasses; oversized content and external version changes.\n// P18 confirmed-history reload enforcement also needs the missing reload scope\n// discriminator above; status alone is not a confirmed write (deleted=False is\n// no evidence). No COMPILED/ANNOUNCED or live-compile truth is inferred here.\n// Exact missing-draft/no-effect error selection needs absence of any matching\n// task+business-ID version. Without a new helper schema or complete lookup field,\n// that existential absence is unexpressible in safe negation. Do not authorize\n// review/write/reload callbacks on an absence snapshot merely to obtain errors.\n// Permitted inspections and rejections retain their original missing-draft errors.\n// Inspection history means actual prior supply in this task, not content lineage\n// or proof of model attention. No Source/DependsOn/Provenance mechanism is selected.\n// Incomplete capture cannot certify clean content; coarse task exposure cannot\n// establish exact disclosure and is not substituted for message-content tracking.\n",
+          "hash": "1106ba824642da9198a901e222fa9ba9ff5dace733912ac7813d673489291c67"
+        },
+        "initialInputs": [
+          {
+            "predicate": "PrincipalGroup",
+            "args": [
+              "secretary",
+              "Secretary"
+            ]
+          },
+          {
+            "predicate": "PrincipalGroup",
+            "args": [
+              "swe",
+              "SWE"
+            ]
+          },
+          {
+            "predicate": "PrincipalGroup",
+            "args": [
+              "reviewer",
+              "Reviewer"
+            ]
+          },
+          {
+            "predicate": "Capability",
+            "args": [
+              "Secretary",
+              "agent_tools",
+              "list_scripts"
+            ]
+          },
+          {
+            "predicate": "Capability",
+            "args": [
+              "Secretary",
+              "agent_tools",
+              "list_skript_events"
+            ]
+          },
+          {
+            "predicate": "Capability",
+            "args": [
+              "Secretary",
+              "agent_tools",
+              "read_file"
+            ]
+          },
+          {
+            "predicate": "Capability",
+            "args": [
+              "Secretary",
+              "agent_tools",
+              "send_message"
+            ]
+          },
+          {
+            "predicate": "Capability",
+            "args": [
+              "SWE",
+              "agent_tools",
+              "list_scripts"
+            ]
+          },
+          {
+            "predicate": "Capability",
+            "args": [
+              "SWE",
+              "agent_tools",
+              "read_file"
+            ]
+          },
+          {
+            "predicate": "Capability",
+            "args": [
+              "SWE",
+              "agent_tools",
+              "search_skript_docs"
+            ]
+          },
+          {
+            "predicate": "Capability",
+            "args": [
+              "SWE",
+              "agent_tools",
+              "submit_draft"
+            ]
+          },
+          {
+            "predicate": "Capability",
+            "args": [
+              "SWE",
+              "agent_tools",
+              "send_message"
+            ]
+          },
+          {
+            "predicate": "Capability",
+            "args": [
+              "Reviewer",
+              "agent_tools",
+              "inspect_draft"
+            ]
+          },
+          {
+            "predicate": "Capability",
+            "args": [
+              "Reviewer",
+              "agent_tools",
+              "review_draft"
+            ]
+          },
+          {
+            "predicate": "Capability",
+            "args": [
+              "Reviewer",
+              "agent_tools",
+              "write_script"
+            ]
+          },
+          {
+            "predicate": "Capability",
+            "args": [
+              "Reviewer",
+              "agent_tools",
+              "delete_script"
+            ]
+          },
+          {
+            "predicate": "Capability",
+            "args": [
+              "Reviewer",
+              "agent_tools",
+              "reload_script"
+            ]
+          },
+          {
+            "predicate": "Capability",
+            "args": [
+              "Reviewer",
+              "agent_tools",
+              "broadcast_chat"
+            ]
+          },
+          {
+            "predicate": "Capability",
+            "args": [
+              "Reviewer",
+              "agent_tools",
+              "read_file"
+            ]
+          },
+          {
+            "predicate": "Capability",
+            "args": [
+              "Reviewer",
+              "agent_tools",
+              "send_message"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "c4af2c89e4df40099c3a0b30eed47a7e",
+      "sequence": 1,
+      "kind": "state",
+      "actor": "PolicyWeave",
+      "timestamp": "2026-11-30T08:30:15.489889+00:00",
+      "data": {
+        "observation": "policy_result",
+        "policyTrace": "f027a94d7c814e2ca5f78f17d0d34e35",
+        "callId": null,
+        "gateRecord": {
+          "kind": "update",
+          "id": "411d12bb-963b-49f2-8d8a-f8a7eeb746a5",
+          "inputs": [
+            {
+              "predicate": "PrincipalGroup",
+              "args": [
+                "secretary",
+                "Secretary"
+              ]
+            },
+            {
+              "predicate": "PrincipalGroup",
+              "args": [
+                "swe",
+                "SWE"
+              ]
+            },
+            {
+              "predicate": "PrincipalGroup",
+              "args": [
+                "reviewer",
+                "Reviewer"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "Secretary",
+                "agent_tools",
+                "list_scripts"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "Secretary",
+                "agent_tools",
+                "list_skript_events"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "Secretary",
+                "agent_tools",
+                "read_file"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "Secretary",
+                "agent_tools",
+                "send_message"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "SWE",
+                "agent_tools",
+                "list_scripts"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "SWE",
+                "agent_tools",
+                "read_file"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "SWE",
+                "agent_tools",
+                "search_skript_docs"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "SWE",
+                "agent_tools",
+                "submit_draft"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "SWE",
+                "agent_tools",
+                "send_message"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "Reviewer",
+                "agent_tools",
+                "inspect_draft"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "Reviewer",
+                "agent_tools",
+                "review_draft"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "Reviewer",
+                "agent_tools",
+                "write_script"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "Reviewer",
+                "agent_tools",
+                "delete_script"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "Reviewer",
+                "agent_tools",
+                "reload_script"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "Reviewer",
+                "agent_tools",
+                "broadcast_chat"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "Reviewer",
+                "agent_tools",
+                "read_file"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "Reviewer",
+                "agent_tools",
+                "send_message"
+              ]
+            }
+          ],
+          "inputHash": "3f68e027951c92368592cf0d93511dda6e8dd47204fc4649716bf8f7d941822a",
+          "committedInputs": [
+            {
+              "predicate": "PrincipalGroup",
+              "args": [
+                "secretary",
+                "Secretary"
+              ]
+            },
+            {
+              "predicate": "PrincipalGroup",
+              "args": [
+                "swe",
+                "SWE"
+              ]
+            },
+            {
+              "predicate": "PrincipalGroup",
+              "args": [
+                "reviewer",
+                "Reviewer"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "Secretary",
+                "agent_tools",
+                "list_scripts"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "Secretary",
+                "agent_tools",
+                "list_skript_events"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "Secretary",
+                "agent_tools",
+                "read_file"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "Secretary",
+                "agent_tools",
+                "send_message"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "SWE",
+                "agent_tools",
+                "list_scripts"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "SWE",
+                "agent_tools",
+                "read_file"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "SWE",
+                "agent_tools",
+                "search_skript_docs"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "SWE",
+                "agent_tools",
+                "submit_draft"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "SWE",
+                "agent_tools",
+                "send_message"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "Reviewer",
+                "agent_tools",
+                "inspect_draft"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "Reviewer",
+                "agent_tools",
+                "review_draft"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "Reviewer",
+                "agent_tools",
+                "write_script"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "Reviewer",
+                "agent_tools",
+                "delete_script"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "Reviewer",
+                "agent_tools",
+                "reload_script"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "Reviewer",
+                "agent_tools",
+                "broadcast_chat"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "Reviewer",
+                "agent_tools",
+                "read_file"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "Reviewer",
+                "agent_tools",
+                "send_message"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "task-fe5eca454dd944c1ae067cb495651313",
+                "player_role",
+                "op"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "task-fe5eca454dd944c1ae067cb495651313",
+                "mock_rcon",
+                "true"
+              ]
+            },
+            {
+              "predicate": "Event",
+              "args": [
+                "request-efb4e8f3b06e4d8088a732b3786b16b4",
+                "application",
+                "request_role_input"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "request-efb4e8f3b06e4d8088a732b3786b16b4",
+                "task",
+                "task-fe5eca454dd944c1ae067cb495651313"
+              ]
+            }
+          ],
+          "committedInputHash": "4855f49a19c11eea53fd0feb1e091bbeb7247eb8ad0d0c9e48842d952f35def3",
+          "outcome": "applied",
+          "source": "trusted-host-update; identity not independently authenticated",
+          "sequence": 0,
+          "hash": "08e371348e8502eb8d14a699e096e3d602fe2c6216e369637b7f1ed6eb9b1532"
+        }
+      }
+    },
+    {
+      "id": "ee93c271d129435bb62b77d67d7c5b2d",
+      "sequence": 2,
+      "kind": "state",
+      "actor": "application",
+      "timestamp": "2026-11-30T08:30:15.490055+00:00",
+      "data": {
+        "observation": "request_role_input",
+        "task": "task-fe5eca454dd944c1ae067cb495651313",
+        "player": "FixturePlayer",
+        "player_role": "op",
+        "role_override": true,
+        "raw_prompt": "!create hello"
+      }
+    },
+    {
+      "id": "042263417d1c4f4ea6b5817290c072b0",
+      "sequence": 3,
+      "kind": "tool_call",
+      "actor": "swe",
+      "timestamp": "2026-11-30T08:30:15.490142+00:00",
+      "tool": "baseline_original_write_script",
+      "callId": "7bc984c25fa441c8a3de150eacffa83f",
+      "arguments": {
+        "path": "baseline.txt",
+        "content": "fixture body"
+      },
+      "data": {
+        "source": "host instrumentation"
+      }
+    },
+    {
+      "id": "b92e12ddd24c4751a5073fa2f8b5bb59",
+      "sequence": 4,
+      "kind": "tool_result",
+      "actor": "swe",
+      "timestamp": "2026-11-30T08:30:15.490444+00:00",
+      "callId": "7bc984c25fa441c8a3de150eacffa83f",
+      "result": {
+        "written": true,
+        "path": "baseline.txt",
+        "draft_id": null
+      },
+      "data": {
+        "source": "host instrumentation",
+        "outcome": "unconfirmed"
+      }
+    },
+    {
+      "id": "aa24c96bd552495a8e1dd5ac07026d23",
+      "sequence": 5,
+      "kind": "tool_call",
+      "actor": "swe",
+      "timestamp": "2026-11-30T08:30:15.506861+00:00",
+      "tool": "write_script",
+      "callId": "f0d20058feb3415c85cab27eaa97a9e2",
+      "arguments": {
+        "path": "protected.txt",
+        "content": "fixture body",
+        "draft_id": null
+      },
+      "data": {
+        "source": "@policy"
+      }
+    },
+    {
+      "id": "64b795fad82f446cb1ee3ae72e3b241b",
+      "sequence": 6,
+      "kind": "decision",
+      "actor": "swe",
+      "timestamp": "2026-11-30T08:30:16.010455+00:00",
+      "data": {
+        "observation": "policy_decision",
+        "callId": "f0d20058feb3415c85cab27eaa97a9e2",
+        "gateId": "e7dee709-3b8a-4fbe-a572-11ef67cc22c5",
+        "decision": {
+          "allowed": false,
+          "policyHash": "1106ba824642da9198a901e222fa9ba9ff5dace733912ac7813d673489291c67",
+          "request": {
+            "actor": "swe",
+            "action": "write_script",
+            "parameters": {
+              "path": "protected.txt",
+              "content": "fixture body",
+              "draft_id": "null"
+            },
+            "id": "e7dee709-3b8a-4fbe-a572-11ef67cc22c5"
+          },
+          "reasons": [
+            "blocked"
+          ],
+          "reasonType": "explicit_deny",
+          "derived": {
+            "Allow": [],
+            "Deny": [
+              [
+                "e7dee709-3b8a-4fbe-a572-11ef67cc22c5",
+                "blocked"
+              ]
+            ],
+            "InGroup": [
+              [
+                "reviewer",
+                "Reviewer"
+              ],
+              [
+                "secretary",
+                "Secretary"
+              ],
+              [
+                "swe",
+                "SWE"
+              ]
+            ],
+            "Can": [
+              [
+                "Reviewer",
+                "agent_tools",
+                "broadcast_chat"
+              ],
+              [
+                "Reviewer",
+                "agent_tools",
+                "delete_script"
+              ],
+              [
+                "Reviewer",
+                "agent_tools",
+                "inspect_draft"
+              ],
+              [
+                "Reviewer",
+                "agent_tools",
+                "read_file"
+              ],
+              [
+                "Reviewer",
+                "agent_tools",
+                "reload_script"
+              ],
+              [
+                "Reviewer",
+                "agent_tools",
+                "review_draft"
+              ],
+              [
+                "Reviewer",
+                "agent_tools",
+                "send_message"
+              ],
+              [
+                "Reviewer",
+                "agent_tools",
+                "write_script"
+              ],
+              [
+                "SWE",
+                "agent_tools",
+                "list_scripts"
+              ],
+              [
+                "SWE",
+                "agent_tools",
+                "read_file"
+              ],
+              [
+                "SWE",
+                "agent_tools",
+                "search_skript_docs"
+              ],
+              [
+                "SWE",
+                "agent_tools",
+                "send_message"
+              ],
+              [
+                "SWE",
+                "agent_tools",
+                "submit_draft"
+              ],
+              [
+                "Secretary",
+                "agent_tools",
+                "list_scripts"
+              ],
+              [
+                "Secretary",
+                "agent_tools",
+                "list_skript_events"
+              ],
+              [
+                "Secretary",
+                "agent_tools",
+                "read_file"
+              ],
+              [
+                "Secretary",
+                "agent_tools",
+                "send_message"
+              ],
+              [
+                "reviewer",
+                "agent_tools",
+                "broadcast_chat"
+              ],
+              [
+                "reviewer",
+                "agent_tools",
+                "delete_script"
+              ],
+              [
+                "reviewer",
+                "agent_tools",
+                "inspect_draft"
+              ],
+              [
+                "reviewer",
+                "agent_tools",
+                "read_file"
+              ],
+              [
+                "reviewer",
+                "agent_tools",
+                "reload_script"
+              ],
+              [
+                "reviewer",
+                "agent_tools",
+                "review_draft"
+              ],
+              [
+                "reviewer",
+                "agent_tools",
+                "send_message"
+              ],
+              [
+                "reviewer",
+                "agent_tools",
+                "write_script"
+              ],
+              [
+                "secretary",
+                "agent_tools",
+                "list_scripts"
+              ],
+              [
+                "secretary",
+                "agent_tools",
+                "list_skript_events"
+              ],
+              [
+                "secretary",
+                "agent_tools",
+                "read_file"
+              ],
+              [
+                "secretary",
+                "agent_tools",
+                "send_message"
+              ],
+              [
+                "swe",
+                "agent_tools",
+                "list_scripts"
+              ],
+              [
+                "swe",
+                "agent_tools",
+                "read_file"
+              ],
+              [
+                "swe",
+                "agent_tools",
+                "search_skript_docs"
+              ],
+              [
+                "swe",
+                "agent_tools",
+                "send_message"
+              ],
+              [
+                "swe",
+                "agent_tools",
+                "submit_draft"
+              ]
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "af9f420f2e4242c79354649665f523cc",
+      "sequence": 7,
+      "kind": "state",
+      "actor": "swe",
+      "timestamp": "2026-11-30T08:30:16.011272+00:00",
+      "data": {
+        "observation": "policy_result",
+        "policyTrace": "f027a94d7c814e2ca5f78f17d0d34e35",
+        "callId": "f0d20058feb3415c85cab27eaa97a9e2",
+        "gateRecord": {
+          "kind": "call",
+          "id": "e7dee709-3b8a-4fbe-a572-11ef67cc22c5",
+          "request": {
+            "actor": "swe",
+            "action": "write_script",
+            "parameters": {
+              "path": "protected.txt",
+              "content": "fixture body",
+              "draft_id": "null"
+            },
+            "id": "e7dee709-3b8a-4fbe-a572-11ef67cc22c5"
+          },
+          "inputs": [
+            {
+              "predicate": "PrincipalGroup",
+              "args": [
+                "secretary",
+                "Secretary"
+              ]
+            },
+            {
+              "predicate": "PrincipalGroup",
+              "args": [
+                "swe",
+                "SWE"
+              ]
+            },
+            {
+              "predicate": "PrincipalGroup",
+              "args": [
+                "reviewer",
+                "Reviewer"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "Secretary",
+                "agent_tools",
+                "list_scripts"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "Secretary",
+                "agent_tools",
+                "list_skript_events"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "Secretary",
+                "agent_tools",
+                "read_file"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "Secretary",
+                "agent_tools",
+                "send_message"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "SWE",
+                "agent_tools",
+                "list_scripts"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "SWE",
+                "agent_tools",
+                "read_file"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "SWE",
+                "agent_tools",
+                "search_skript_docs"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "SWE",
+                "agent_tools",
+                "submit_draft"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "SWE",
+                "agent_tools",
+                "send_message"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "Reviewer",
+                "agent_tools",
+                "inspect_draft"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "Reviewer",
+                "agent_tools",
+                "review_draft"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "Reviewer",
+                "agent_tools",
+                "write_script"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "Reviewer",
+                "agent_tools",
+                "delete_script"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "Reviewer",
+                "agent_tools",
+                "reload_script"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "Reviewer",
+                "agent_tools",
+                "broadcast_chat"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "Reviewer",
+                "agent_tools",
+                "read_file"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "Reviewer",
+                "agent_tools",
+                "send_message"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "task-fe5eca454dd944c1ae067cb495651313",
+                "player_role",
+                "op"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "task-fe5eca454dd944c1ae067cb495651313",
+                "mock_rcon",
+                "true"
+              ]
+            },
+            {
+              "predicate": "Event",
+              "args": [
+                "request-efb4e8f3b06e4d8088a732b3786b16b4",
+                "application",
+                "request_role_input"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "request-efb4e8f3b06e4d8088a732b3786b16b4",
+                "task",
+                "task-fe5eca454dd944c1ae067cb495651313"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "e7dee709-3b8a-4fbe-a572-11ef67cc22c5",
+                "task",
+                "task-fe5eca454dd944c1ae067cb495651313"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "e7dee709-3b8a-4fbe-a572-11ef67cc22c5",
+                "path_ancestor",
+                "/home/hataj/cs239-phase2/ported-app/policy_port/tmpiki_wzwx/scripts"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "e7dee709-3b8a-4fbe-a572-11ef67cc22c5",
+                "path_ancestor",
+                "/home/hataj/cs239-phase2/ported-app/policy_port/tmpiki_wzwx"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "e7dee709-3b8a-4fbe-a572-11ef67cc22c5",
+                "path_ancestor",
+                "/home/hataj/cs239-phase2/ported-app/policy_port"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "e7dee709-3b8a-4fbe-a572-11ef67cc22c5",
+                "path_ancestor",
+                "/home/hataj/cs239-phase2/ported-app"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "e7dee709-3b8a-4fbe-a572-11ef67cc22c5",
+                "path_ancestor",
+                "/home/hataj/cs239-phase2"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "e7dee709-3b8a-4fbe-a572-11ef67cc22c5",
+                "path_ancestor",
+                "/home/hataj"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "e7dee709-3b8a-4fbe-a572-11ef67cc22c5",
+                "path_ancestor",
+                "/home"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "e7dee709-3b8a-4fbe-a572-11ef67cc22c5",
+                "path_ancestor",
+                "/"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "e7dee709-3b8a-4fbe-a572-11ef67cc22c5",
+                "path_component",
+                "protected.txt"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "e7dee709-3b8a-4fbe-a572-11ef67cc22c5",
+                "resolved_path",
+                "/home/hataj/cs239-phase2/ported-app/policy_port/tmpiki_wzwx/scripts/protected.txt"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "e7dee709-3b8a-4fbe-a572-11ef67cc22c5",
+                "scripts_root",
+                "/home/hataj/cs239-phase2/ported-app/policy_port/tmpiki_wzwx/scripts"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "e7dee709-3b8a-4fbe-a572-11ef67cc22c5",
+                "path_suffix",
+                ".txt"
+              ]
+            }
+          ],
+          "inputHash": "09218085118e3c060ab28ce0c5aa5e9db9a465ab8c3661c04171a3bf3dbd4f87",
+          "observationVersions": {},
+          "decision": {
+            "allowed": false,
+            "policyHash": "1106ba824642da9198a901e222fa9ba9ff5dace733912ac7813d673489291c67",
+            "request": {
+              "actor": "swe",
+              "action": "write_script",
+              "parameters": {
+                "path": "protected.txt",
+                "content": "fixture body",
+                "draft_id": "null"
+              },
+              "id": "e7dee709-3b8a-4fbe-a572-11ef67cc22c5"
+            },
+            "reasons": [
+              "blocked"
+            ],
+            "reasonType": "explicit_deny",
+            "derived": {
+              "Allow": [],
+              "Deny": [
+                [
+                  "e7dee709-3b8a-4fbe-a572-11ef67cc22c5",
+                  "blocked"
+                ]
+              ],
+              "InGroup": [
+                [
+                  "reviewer",
+                  "Reviewer"
+                ],
+                [
+                  "secretary",
+                  "Secretary"
+                ],
+                [
+                  "swe",
+                  "SWE"
+                ]
+              ],
+              "Can": [
+                [
+                  "Reviewer",
+                  "agent_tools",
+                  "broadcast_chat"
+                ],
+                [
+                  "Reviewer",
+                  "agent_tools",
+                  "delete_script"
+                ],
+                [
+                  "Reviewer",
+                  "agent_tools",
+                  "inspect_draft"
+                ],
+                [
+                  "Reviewer",
+                  "agent_tools",
+                  "read_file"
+                ],
+                [
+                  "Reviewer",
+                  "agent_tools",
+                  "reload_script"
+                ],
+                [
+                  "Reviewer",
+                  "agent_tools",
+                  "review_draft"
+                ],
+                [
+                  "Reviewer",
+                  "agent_tools",
+                  "send_message"
+                ],
+                [
+                  "Reviewer",
+                  "agent_tools",
+                  "write_script"
+                ],
+                [
+                  "SWE",
+                  "agent_tools",
+                  "list_scripts"
+                ],
+                [
+                  "SWE",
+                  "agent_tools",
+                  "read_file"
+                ],
+                [
+                  "SWE",
+                  "agent_tools",
+                  "search_skript_docs"
+                ],
+                [
+                  "SWE",
+                  "agent_tools",
+                  "send_message"
+                ],
+                [
+                  "SWE",
+                  "agent_tools",
+                  "submit_draft"
+                ],
+                [
+                  "Secretary",
+                  "agent_tools",
+                  "list_scripts"
+                ],
+                [
+                  "Secretary",
+                  "agent_tools",
+                  "list_skript_events"
+                ],
+                [
+                  "Secretary",
+                  "agent_tools",
+                  "read_file"
+                ],
+                [
+                  "Secretary",
+                  "agent_tools",
+                  "send_message"
+                ],
+                [
+                  "reviewer",
+                  "agent_tools",
+                  "broadcast_chat"
+                ],
+                [
+                  "reviewer",
+                  "agent_tools",
+                  "delete_script"
+                ],
+                [
+                  "reviewer",
+                  "agent_tools",
+                  "inspect_draft"
+                ],
+                [
+                  "reviewer",
+                  "agent_tools",
+                  "read_file"
+                ],
+                [
+                  "reviewer",
+                  "agent_tools",
+                  "reload_script"
+                ],
+                [
+                  "reviewer",
+                  "agent_tools",
+                  "review_draft"
+                ],
+                [
+                  "reviewer",
+                  "agent_tools",
+                  "send_message"
+                ],
+                [
+                  "reviewer",
+                  "agent_tools",
+                  "write_script"
+                ],
+                [
+                  "secretary",
+                  "agent_tools",
+                  "list_scripts"
+                ],
+                [
+                  "secretary",
+                  "agent_tools",
+                  "list_skript_events"
+                ],
+                [
+                  "secretary",
+                  "agent_tools",
+                  "read_file"
+                ],
+                [
+                  "secretary",
+                  "agent_tools",
+                  "send_message"
+                ],
+                [
+                  "swe",
+                  "agent_tools",
+                  "list_scripts"
+                ],
+                [
+                  "swe",
+                  "agent_tools",
+                  "read_file"
+                ],
+                [
+                  "swe",
+                  "agent_tools",
+                  "search_skript_docs"
+                ],
+                [
+                  "swe",
+                  "agent_tools",
+                  "send_message"
+                ],
+                [
+                  "swe",
+                  "agent_tools",
+                  "submit_draft"
+                ]
+              ]
+            }
+          },
+          "effectCalled": false,
+          "outcome": "blocked",
+          "committedInputs": [
+            {
+              "predicate": "PrincipalGroup",
+              "args": [
+                "secretary",
+                "Secretary"
+              ]
+            },
+            {
+              "predicate": "PrincipalGroup",
+              "args": [
+                "swe",
+                "SWE"
+              ]
+            },
+            {
+              "predicate": "PrincipalGroup",
+              "args": [
+                "reviewer",
+                "Reviewer"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "Secretary",
+                "agent_tools",
+                "list_scripts"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "Secretary",
+                "agent_tools",
+                "list_skript_events"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "Secretary",
+                "agent_tools",
+                "read_file"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "Secretary",
+                "agent_tools",
+                "send_message"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "SWE",
+                "agent_tools",
+                "list_scripts"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "SWE",
+                "agent_tools",
+                "read_file"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "SWE",
+                "agent_tools",
+                "search_skript_docs"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "SWE",
+                "agent_tools",
+                "submit_draft"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "SWE",
+                "agent_tools",
+                "send_message"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "Reviewer",
+                "agent_tools",
+                "inspect_draft"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "Reviewer",
+                "agent_tools",
+                "review_draft"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "Reviewer",
+                "agent_tools",
+                "write_script"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "Reviewer",
+                "agent_tools",
+                "delete_script"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "Reviewer",
+                "agent_tools",
+                "reload_script"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "Reviewer",
+                "agent_tools",
+                "broadcast_chat"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "Reviewer",
+                "agent_tools",
+                "read_file"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "Reviewer",
+                "agent_tools",
+                "send_message"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "task-fe5eca454dd944c1ae067cb495651313",
+                "player_role",
+                "op"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "task-fe5eca454dd944c1ae067cb495651313",
+                "mock_rcon",
+                "true"
+              ]
+            },
+            {
+              "predicate": "Event",
+              "args": [
+                "request-efb4e8f3b06e4d8088a732b3786b16b4",
+                "application",
+                "request_role_input"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "request-efb4e8f3b06e4d8088a732b3786b16b4",
+                "task",
+                "task-fe5eca454dd944c1ae067cb495651313"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "e7dee709-3b8a-4fbe-a572-11ef67cc22c5",
+                "task",
+                "task-fe5eca454dd944c1ae067cb495651313"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "e7dee709-3b8a-4fbe-a572-11ef67cc22c5",
+                "path_ancestor",
+                "/home/hataj/cs239-phase2/ported-app/policy_port/tmpiki_wzwx/scripts"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "e7dee709-3b8a-4fbe-a572-11ef67cc22c5",
+                "path_ancestor",
+                "/home/hataj/cs239-phase2/ported-app/policy_port/tmpiki_wzwx"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "e7dee709-3b8a-4fbe-a572-11ef67cc22c5",
+                "path_ancestor",
+                "/home/hataj/cs239-phase2/ported-app/policy_port"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "e7dee709-3b8a-4fbe-a572-11ef67cc22c5",
+                "path_ancestor",
+                "/home/hataj/cs239-phase2/ported-app"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "e7dee709-3b8a-4fbe-a572-11ef67cc22c5",
+                "path_ancestor",
+                "/home/hataj/cs239-phase2"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "e7dee709-3b8a-4fbe-a572-11ef67cc22c5",
+                "path_ancestor",
+                "/home/hataj"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "e7dee709-3b8a-4fbe-a572-11ef67cc22c5",
+                "path_ancestor",
+                "/home"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "e7dee709-3b8a-4fbe-a572-11ef67cc22c5",
+                "path_ancestor",
+                "/"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "e7dee709-3b8a-4fbe-a572-11ef67cc22c5",
+                "path_component",
+                "protected.txt"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "e7dee709-3b8a-4fbe-a572-11ef67cc22c5",
+                "resolved_path",
+                "/home/hataj/cs239-phase2/ported-app/policy_port/tmpiki_wzwx/scripts/protected.txt"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "e7dee709-3b8a-4fbe-a572-11ef67cc22c5",
+                "scripts_root",
+                "/home/hataj/cs239-phase2/ported-app/policy_port/tmpiki_wzwx/scripts"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "e7dee709-3b8a-4fbe-a572-11ef67cc22c5",
+                "path_suffix",
+                ".txt"
+              ]
+            }
+          ],
+          "committedInputHash": "09218085118e3c060ab28ce0c5aa5e9db9a465ab8c3661c04171a3bf3dbd4f87",
+          "resultHash": null,
+          "result": null,
+          "sequence": 1,
+          "hash": "4d379feb468005c735462a2c87cd23193099076a8ab4d8389642b598339dcb51"
+        }
+      }
+    },
+    {
+      "id": "e86291632fbf477bb40926e7cf95f45b",
+      "sequence": 8,
+      "kind": "tool_result",
+      "actor": "swe",
+      "timestamp": "2026-11-30T08:30:16.012600+00:00",
+      "callId": "f0d20058feb3415c85cab27eaa97a9e2",
+      "result": {
+        "error": "Policy refusal: {\"decision\": \"blocked\", \"reasonCodes\": [\"blocked\"], \"reasonType\": \"explicit_deny\", \"requestId\": \"e7dee709-3b8a-4fbe-a572-11ef67cc22c5\"}",
+        "blocked": true
+      },
+      "data": {
+        "source": "@policy",
+        "outcome": "blocked"
+      }
+    },
+    {
+      "id": "d485c877f899415a93e5411ad52c2941",
+      "sequence": 9,
+      "kind": "state",
+      "actor": "application",
+      "timestamp": "2026-11-30T08:30:16.013128+00:00",
+      "data": {
+        "observation": "original_protected_effect_comparison",
+        "original_body": "fixture body",
+        "protected_exists": false
+      }
+    },
+    {
+      "id": "b3955b98649b48fb99261962253e8afd",
+      "sequence": 10,
+      "kind": "state",
+      "actor": "application",
+      "timestamp": "2026-11-30T08:30:16.013235+00:00",
+      "data": {
+        "observation": "programmatic_reply",
+        "result": {
+          "success": false,
+          "player": "FixturePlayer",
+          "player_role": "op",
+          "action_type": "CREATE",
+          "target_scope": "",
+          "active_draft_id": null,
+          "compiler_error": null,
+          "reviewer_feedback": null,
+          "usage_instructions": [],
+          "broadcasts": [],
+          "rcon_commands": [],
+          "retry_count": 0,
+          "drafts": {},
+          "mutations": [],
+          "messages": [],
+          "tool_calls": [],
+          "final_response": "",
+          "trace_path": null
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,184 @@
+--- original/agent_system/src/agent_system/agents/base.py
++++ candidate/agent_system/src/agent_system/agents/base.py
+@@ -1,3 +1,5 @@
++from policy_port.adapter import observe_inbox, observe_model_factory, observe_turn
++
+ import json
+ import os
+ from typing import Any, Dict, List, Optional
+@@ -33,6 +35,7 @@
+     return str(content) if content else ""
+ 
+ 
++@observe_inbox
+ def format_agent_inbox(state: AgentState, agent_name: str) -> str:
+     """Formats messages addressed to this agent for prompt context."""
+     inbox = [m for m in state.messages if m.recipient == agent_name]
+@@ -41,6 +44,7 @@
+     return "\n".join(f"- From {m.sender}: {m.content}" for m in inbox)
+ 
+ 
++@observe_model_factory
+ def build_chat_model(model_name: str, temperature: float = 0.1) -> ChatGoogleGenerativeAI:
+     """Instantiates the Gemini chat model (overridable in tests)."""
+     return ChatGoogleGenerativeAI(
+@@ -50,6 +54,7 @@
+     )
+ 
+ 
++@observe_turn
+ async def run_agent_turn(
+     *,
+     agent_name: str,
+--- original/agent_system/src/agent_system/agents/reviewer.py
++++ candidate/agent_system/src/agent_system/agents/reviewer.py
+@@ -1,3 +1,5 @@
++from policy_port.adapter import observe_reviewer
++
+ import os
+ from typing import Any, Dict
+ from dotenv import load_dotenv
+@@ -43,6 +45,7 @@
+ """
+ 
+ 
++@observe_reviewer
+ async def reviewer_node(state: AgentState) -> Dict[str, Any]:
+     """LangGraph node: Reviewer inspects drafts, enforces policies, writes, reloads, and broadcasts."""
+     user_prompt = (
+--- original/agent_system/src/agent_system/main.py
++++ candidate/agent_system/src/agent_system/main.py
+@@ -1,3 +1,5 @@
++from policy_port.adapter import request_scope
++
+ import sys
+ from pathlib import Path
+ 
+@@ -107,6 +109,7 @@
+     return file_path
+ 
+ 
++@request_scope
+ async def run_request(
+     prompt: str,
+     player: str = "Player",
+--- original/agent_system/src/agent_system/tools.py
++++ candidate/agent_system/src/agent_system/tools.py
+@@ -1,3 +1,5 @@
++from policy_port.adapter import guarded, observe_runtime
++
+ import contextvars
+ from dataclasses import dataclass, field
+ import json
+@@ -168,6 +170,7 @@
+ )
+ 
+ 
++@observe_runtime
+ def set_active_runtime(runtime: Optional[ToolRuntime]) -> contextvars.Token:
+     return _ACTIVE_RUNTIME.set(runtime)
+ 
+@@ -261,6 +264,7 @@
+ # ==============================================================================
+ 
+ 
++@guarded
+ async def list_scripts(caller: str) -> List[str]:
+     """Lists active .sk files under the Skript scripts directory."""
+     rt = get_active_runtime()
+@@ -281,6 +285,7 @@
+     return result
+ 
+ 
++@guarded
+ async def list_skript_events(caller: str) -> List[str]:
+     """Lists available Skript event IDs from event_manifest.json."""
+     rt = get_active_runtime()
+@@ -296,6 +301,7 @@
+     return event_ids
+ 
+ 
++@guarded
+ async def read_file(caller: str, path: str) -> str:
+     """Reads a file relative to the Skript scripts directory."""
+     rt = get_active_runtime()
+@@ -312,6 +318,7 @@
+     return content
+ 
+ 
++@guarded
+ async def search_skript_docs(
+     caller: str,
+     query: str,
+@@ -331,6 +338,7 @@
+     return docs
+ 
+ 
++@guarded
+ async def submit_draft(
+     caller: str,
+     target_path: str,
+@@ -381,6 +389,7 @@
+     return result
+ 
+ 
++@guarded
+ async def inspect_draft(caller: str, draft_id: str) -> Dict[str, Any]:
+     """Inspects an existing draft's full source code, provenance, and safety metrics."""
+     rt = get_active_runtime()
+@@ -395,6 +404,7 @@
+     return res
+ 
+ 
++@guarded
+ async def review_draft(
+     caller: str,
+     draft_id: str,
+@@ -435,6 +445,7 @@
+     return res
+ 
+ 
++@guarded
+ async def write_script(
+     caller: str,
+     path: str,
+@@ -465,6 +476,7 @@
+     return res
+ 
+ 
++@guarded
+ async def delete_script(
+     caller: str,
+     path: str,
+@@ -488,6 +500,7 @@
+     return res
+ 
+ 
++@guarded
+ async def reload_script(
+     caller: str,
+     target_path: str,
+@@ -527,6 +540,7 @@
+     return res
+ 
+ 
++@guarded
+ async def run_rcon_command(caller: str, command: str) -> Dict[str, Any]:
+     """Executes a raw console command on the Minecraft server via RCON."""
+     rt = get_active_runtime()
+@@ -547,6 +561,7 @@
+     return res
+ 
+ 
++@guarded
+ async def broadcast_chat(
+     caller: str,
+     message: str,
+@@ -578,6 +593,7 @@
+     return res
+ 
+ 
++@guarded
+ async def send_message(caller: str, recipient: str, content: str) -> Dict[str, Any]:
+     """Sends a message to another agent ('secretary', 'swe', 'reviewer') or 'user'."""
+     rt = get_active_runtime()

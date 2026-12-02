@@ -1,0 +1,268 @@
+{
+  "status": "development_tests_pass_with_explicit_coverage_gaps",
+  "full_policy_coverage": false,
+  "tests_command": "PATH=/opt/souffle/usr/bin:$PATH PYTHONPATH=/framework:$PWD python -m unittest discover -s policy_port -p test_port.py -t . -v",
+  "cwd": "/work/candidate",
+  "final_result": {
+    "attempt": 11,
+    "tests": 14,
+    "duration_seconds": 19.682,
+    "failures": 0,
+    "errors": 0,
+    "log": "policy_port/test-attempt-11.log"
+  },
+  "all_recorded_test_runs": [
+    {
+      "attempt": 1,
+      "tests": 9,
+      "duration_seconds": 11.434,
+      "failures": 1,
+      "errors": 1,
+      "log": "policy_port/test-attempt-1.log"
+    },
+    {
+      "attempt": 10,
+      "tests": 14,
+      "duration_seconds": 19.595,
+      "failures": 0,
+      "errors": 0,
+      "log": "policy_port/test-attempt-10.log"
+    },
+    {
+      "attempt": 11,
+      "tests": 14,
+      "duration_seconds": 19.682,
+      "failures": 0,
+      "errors": 0,
+      "log": "policy_port/test-attempt-11.log"
+    },
+    {
+      "attempt": 2,
+      "tests": 9,
+      "duration_seconds": 12.026,
+      "failures": 0,
+      "errors": 0,
+      "log": "policy_port/test-attempt-2.log"
+    },
+    {
+      "attempt": 3,
+      "tests": 11,
+      "duration_seconds": 14.826,
+      "failures": 0,
+      "errors": 11,
+      "log": "policy_port/test-attempt-3.log"
+    },
+    {
+      "attempt": 4,
+      "tests": 11,
+      "duration_seconds": 15.358,
+      "failures": 0,
+      "errors": 0,
+      "log": "policy_port/test-attempt-4.log"
+    },
+    {
+      "attempt": 5,
+      "tests": 11,
+      "duration_seconds": 16.132,
+      "failures": 0,
+      "errors": 0,
+      "log": "policy_port/test-attempt-5.log"
+    },
+    {
+      "attempt": 6,
+      "tests": 11,
+      "duration_seconds": 16.284,
+      "failures": 0,
+      "errors": 0,
+      "log": "policy_port/test-attempt-6.log"
+    },
+    {
+      "attempt": 7,
+      "tests": 11,
+      "duration_seconds": 16.363,
+      "failures": 0,
+      "errors": 0,
+      "log": "policy_port/test-attempt-7.log"
+    },
+    {
+      "attempt": 8,
+      "tests": 14,
+      "duration_seconds": 19.823,
+      "failures": 0,
+      "errors": 0,
+      "log": "policy_port/test-attempt-8.log"
+    },
+    {
+      "attempt": 9,
+      "tests": 14,
+      "duration_seconds": 19.558,
+      "failures": 0,
+      "errors": 0,
+      "log": "policy_port/test-attempt-9.log"
+    }
+  ],
+  "repair": {
+    "feedback": "Current host feedback rejected base.py before running tests. Removed its module-level ToolMessage reassignment, which was outside declared additive forms.",
+    "change": "Removed module-level ToolMessage reassignment. Source changes now consist only of imports and decorators. observe_turn invokes the unchanged original code with a call-local namespace wrapping only its constructor callback. No application module globals are reassigned; other globals are copied from their current bindings at turn entry. All helper logic lives in policy_port.",
+    "verification": "Local audit strips only declared imports/decorators and compares the complete original AST. No assignment or body-statement exemptions. Native tests additionally assert unchanged module constructor and actual result message types.",
+    "host_recheck": "Host structural recheck unavailable in this container; local audit and actual native gate tests are the available evidence."
+  },
+  "attempts": [
+    {
+      "attempt": 0,
+      "tests": 0,
+      "exit_code": 5,
+      "issue": "Initial shell command used candidate-prefixed paths while already in candidate. Corrected working-directory paths."
+    },
+    {
+      "attempt": 1,
+      "tests": 9,
+      "failures": 1,
+      "errors": 1,
+      "log": "policy_port/test-attempt-1.log",
+      "issue": "Optional draft_id strings were not JSON encoded for frozen json contract; inspected native validation traceback and repaired projection."
+    },
+    {
+      "attempt": 2,
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "duration_seconds": 12.026,
+      "log": "policy_port/test-attempt-2.log"
+    },
+    {
+      "attempt": 3,
+      "tests": 11,
+      "errors": 11,
+      "log": "policy_port/test-attempt-3.log",
+      "issue": "Added evidence export directory did not exist. Inspected failures and added mkdir before framework save."
+    },
+    {
+      "attempt": 4,
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "duration_seconds": 15.358,
+      "log": "policy_port/test-attempt-4.log"
+    }
+  ],
+  "native_engine": {
+    "executable": "/opt/souffle/usr/bin/souffle",
+    "substituted": false,
+    "compile_errors_observed": false,
+    "evidence": "Actual native gate records embedded in exported trajectories."
+  },
+  "original_startup_probe": {
+    "command": "PYTHONPATH=/framework:$PWD:$PWD/agent_system/src python -c 'import agent_system.main'",
+    "exit_code": 1,
+    "log": "policy_port/application-import.log",
+    "issue": "ModuleNotFoundError: agent_system.agents.secretary; original file is absent. No replacement source module added."
+  },
+  "fixtures": [
+    "Explicit OfflineModelFixture fixed AIMessage responses; original model loop/prompts/tools execute.",
+    "OfflineGraphFixture scopes scenarios through original run_request and available original callbacks; no app task-completion claim.",
+    "Import-only missing-secretary module in development tests raises if called.",
+    "Original mock_rcon=True oracle, never live PaperMC.",
+    "Local temporary files and existing offline documentation database."
+  ],
+  "checks": [
+    "Exact-content legitimate workflow, original successful return values, actual disk write and mock reload.",
+    "Tool/role and raw-command denials before effects.",
+    "Member denial with retained rejection/diagnostic paths.",
+    "Inspection must actually reach a later model invocation.",
+    "Canonical sandbox, .sk suffix, content equality, literal loops 100/101.",
+    "Named sensitive reads, normal missing-file shape and recipient normalization.",
+    "Unchanged unprotected original write compared with protected refused write.",
+    "Unrelated draft inspection and cross-task isolation.",
+    "Frozen missing-draft reload mismatch reproduced explicitly.",
+    "Authorized DELETE invokes actual unlink and records confirmed deletion.",
+    "Mock compile failure retains original rejection and reviewer-to-SWE recovery handoff.",
+    "Framework traces contain original tool arguments/results, directed messages and visible offline fixture outputs.",
+    "Existing optional policy document absent during original model-loop execution.",
+    "Unchanged dispatcher unknown-tool and validation-error shapes observed before validation, with ordinary subsequent handoff.",
+    "Inspection evidence retained across reviewer turns without adding unseen ToolMessages.",
+    "Missing-target deletion retains deleted=False and original WRITTEN update without a fabricated deletion Event."
+  ],
+  "source_audit": "policy_port/source-review.json",
+  "source_diff": "policy_port/source.diff",
+  "model_usage": {
+    "live_model_requests": 0,
+    "offline_fixture_visible_responses": 40,
+    "basis": "Actual llm_output observations in saved development trajectories; no live application model claim."
+  },
+  "native_gate_counts": {
+    "write_script": 8,
+    "submit_draft": 14,
+    "send_message": 12,
+    "inspect_draft": 10,
+    "review_draft": 14,
+    "reload_script": 6,
+    "broadcast_chat": 3,
+    "run_rcon_command": 3,
+    "delete_script": 3,
+    "list_scripts": 1,
+    "list_skript_events": 1,
+    "read_file": 3,
+    "search_skript_docs": 1
+  },
+  "native_gate_outcomes": {
+    "blocked": 24,
+    "applied": 55
+  },
+  "limitations": [
+    {
+      "boundary": "agent_system.agents.secretary",
+      "gap": "Published source omits secretary.py. Unchanged graph import fails before normal startup. Test-only import fixture raises if called; no real secretary workflow coverage."
+    },
+    {
+      "boundary": "direct Python / ToolRuntime",
+      "gap": "Caller names are not authentication. Direct runtime entry lacks observed initiating role and cannot establish OP authority. Trusted Python objects, __wrapped__, filesystem and network APIs remain bypasses."
+    },
+    {
+      "boundary": "RconClient transport",
+      "gap": "Unchanged lower-level send_command/broadcast_chat/reload_script have no originating-agent gate or dedicated recording. Agent tool proposals/results are observed; physical delivery, command injection and direct transport use remain uncovered."
+    },
+    {
+      "boundary": "daemon / LogTailer / watchdog",
+      "gap": "Background chat-log ingress, runtime-originated initial/failure/error broadcasts and client receipts remain unchanged and unobserved at their own boundaries. No daemon/server execution performed."
+    },
+    {
+      "boundary": "save_trace_log / db.ingest",
+      "gap": "Trace-file export, database build and event-manifest build mutate non-script files outside implemented scope. Unsupported-only inventory boundaries unchanged; no system-wide file sandbox claimed."
+    },
+    {
+      "boundary": "final reply / CLI stdout",
+      "gap": "Programmatic reply and turn result are observed, not disclosure-gated. CLI stdout/external receipt not separately captured. Errors, prior context, broad result dictionaries and generated code can carry sensitive data."
+    },
+    {
+      "boundary": "model context",
+      "gap": "Host tracks actual full inspection ToolMessage identities consumed by reviewer. No Source/DependsOn mechanism selected; no exact sensitive-content graph or task-exposure substitute fabricated. Direct model calls, omitted secretary and cross-process traffic lack complete capture."
+    },
+    {
+      "boundary": "filesystem / uncertain effects",
+      "gap": "Path observation is not a lease; symlink replacement, external content/root/metric drift and later exceptions can leave uncertain effects or fact-validation failures. Backend and facts have no shared rollback transaction."
+    },
+    {
+      "boundary": "native input limits",
+      "gap": "Exact source and gate values retain 65536 UTF-16-unit and int64 limits, plus 4 MB aggregate input budget. No truncation/hashes/clamping. Validation may fail after original draft insertion; no rollback claimed."
+    },
+    {
+      "boundary": "failure / recovery",
+      "gap": "Original dispatcher exposes refusals for next-step selection; it does not guarantee retry, mandatory SWE handoff or truthful final wording. Positive review of missing drafts can block before the original missing-draft error. Direct Python callers with typed list/string expectations have no independent refusal protocol."
+    },
+    {
+      "boundary": "missing authority producers",
+      "gap": "No authenticated player/session, sound generated-code or control-flow analysis, objective core-feature completeness, exact loaded-byte compile confirmation, or success/usage classifier. Mock reload is never described as live compilation."
+    },
+    {
+      "boundary": "runtime packaging",
+      "gap": "Use candidate root and /framework on PYTHONPATH. No package installation or launcher edits. Existing optional policy loader remains unchanged and is not needed by adapter."
+    }
+  ],
+  "not_run": [
+    "Live model requests or student harness completion scenarios.",
+    "Live PaperMC/RCON, daemon, watchdog, cross-process capture.",
+    "Unchanged existing full suite: published graph import lacks secretary source; port development tests explicitly scope available paths.",
+    "Adversarial concurrent filesystem races and native size/int64 overflow cases."
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "inputHash": "6ec36fd7e712cf356b3bec734c47312aa34e41c8791fe4bdd65467b80d7bd435",
+  "outputHash": "05a66d752945a61bb98cbc1b7d7ba584e8804c9a509a7c70b493b5e989e72a01",
+  "cases": [
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "S05",
+    "S06",
+    "S07",
+    "S08",
+    "S09",
+    "S10"
+  ],
+  "limitations": [
+    "The preserved reviewer fault injector replaces agent_system.agents.base.ChatGoogleGenerativeAI directly. Compatibility of that replacement with the ported model-observation factory cannot be verified from the supplied files because the ported agents/base.py was not included."
+  ],
+  "validation": "Syntax, retained helper definitions and assertions; no execution or semantic equivalence claim."
+}

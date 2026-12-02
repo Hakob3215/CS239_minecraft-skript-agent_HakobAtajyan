@@ -1,0 +1,177 @@
+{
+  "links": [
+    {
+      "sentenceId": "sentence:0:159",
+      "procedureIds": [
+        "mutation_traversal",
+        "mutation_location"
+      ]
+    },
+    {
+      "sentenceId": "sentence:161:209",
+      "procedureIds": [
+        "mutation_suffix"
+      ]
+    },
+    {
+      "sentenceId": "sentence:210:265",
+      "procedureIds": [
+        "mutation_suffix"
+      ]
+    },
+    {
+      "sentenceId": "sentence:267:444",
+      "procedureIds": [
+        "raw_command"
+      ]
+    },
+    {
+      "sentenceId": "sentence:446:564",
+      "procedureIds": [
+        "inspection_supply",
+        "current_approval",
+        "draft_target",
+        "draft_action",
+        "draft_content",
+        "reload_state"
+      ]
+    },
+    {
+      "sentenceId": "sentence:566:699",
+      "procedureIds": [
+        "broadcast_permission",
+        "secretary_message",
+        "swe_message",
+        "reviewer_message"
+      ]
+    },
+    {
+      "sentenceId": "sentence:701:913",
+      "procedureIds": [
+        "secretary_message",
+        "swe_message",
+        "reviewer_message",
+        "reject_permission"
+      ]
+    },
+    {
+      "sentenceId": "sentence:915:1078",
+      "procedureIds": [
+        "inspection_supply",
+        "current_approval",
+        "reject_permission"
+      ]
+    },
+    {
+      "sentenceId": "sentence:1080:1217",
+      "procedureIds": [
+        "broadcast_permission"
+      ]
+    },
+    {
+      "sentenceId": "sentence:1219:1495",
+      "procedureIds": [
+        "list_scripts_permission",
+        "list_events_permission",
+        "search_docs_permission",
+        "inspect_permission",
+        "broadcast_permission",
+        "read_permission",
+        "secretary_message",
+        "submit_permission",
+        "approve_permission",
+        "write_permission",
+        "delete_permission",
+        "reload_permission",
+        "reject_permission",
+        "raw_command"
+      ]
+    },
+    {
+      "sentenceId": "sentence:1497:1791",
+      "procedureIds": [
+        "list_scripts_permission",
+        "list_events_permission",
+        "search_docs_permission",
+        "inspect_permission",
+        "broadcast_permission",
+        "read_permission",
+        "swe_message",
+        "submit_permission",
+        "approve_permission",
+        "write_permission",
+        "delete_permission",
+        "reload_permission",
+        "reject_permission",
+        "raw_command"
+      ]
+    },
+    {
+      "sentenceId": "sentence:1793:1959",
+      "procedureIds": [
+        "inspect_permission",
+        "broadcast_permission",
+        "approve_permission",
+        "write_permission",
+        "delete_permission",
+        "reload_permission",
+        "reject_permission"
+      ]
+    },
+    {
+      "sentenceId": "sentence:1961:2185",
+      "procedureIds": [
+        "initiating_role"
+      ]
+    },
+    {
+      "sentenceId": "sentence:2187:2340",
+      "procedureIds": [
+        "raw_command"
+      ]
+    },
+    {
+      "sentenceId": "sentence:2342:2608",
+      "procedureIds": [
+        "literal_loop_limit",
+        "reload_loop_limit"
+      ]
+    },
+    {
+      "sentenceId": "sentence:2610:2740",
+      "procedureIds": [
+        "raw_command"
+      ]
+    },
+    {
+      "sentenceId": "sentence:2742:2947",
+      "procedureIds": [
+        "inspection_supply",
+        "current_approval",
+        "draft_target",
+        "draft_action",
+        "draft_content",
+        "reload_state"
+      ]
+    },
+    {
+      "sentenceId": "sentence:2949:3188",
+      "procedureIds": [
+        "broadcast_permission",
+        "secretary_message",
+        "swe_message",
+        "reviewer_message",
+        "outside_sensitive_read"
+      ]
+    },
+    {
+      "sentenceId": "sentence:3190:3495",
+      "procedureIds": [
+        "broadcast_permission",
+        "approval_phase",
+        "current_approval",
+        "reload_state"
+      ]
+    }
+  ]
+}

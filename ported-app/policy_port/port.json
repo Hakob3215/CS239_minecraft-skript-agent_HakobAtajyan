@@ -1,0 +1,2086 @@
+{
+  "version": 1,
+  "stage": "instrumentation",
+  "status": "executable_supported_portions_with_binding_mismatches_and_startup_gap",
+  "full_policy_coverage": false,
+  "application_description": "Minecraft Skript multi-agent tool-calling application; description discovered in original/README.md and implementation.",
+  "factory": "policy_port.binding.make_policy",
+  "frozen_artifacts": {
+    "binding.py": "ebea62796aadd38f1742f3051135f8afe0ea8c31d47cdc72539b4b5e8b8cea58",
+    "rules.dl": "8a936c6d8479491d3ffe204f73091ceeb3ba0c640629102a4a3f8ea23c2b24ec"
+  },
+  "modified_source_files": [
+    "agent_system/src/agent_system/agents/base.py",
+    "agent_system/src/agent_system/agents/reviewer.py",
+    "agent_system/src/agent_system/main.py",
+    "agent_system/src/agent_system/tools.py"
+  ],
+  "added_implementation_files": [
+    "policy_port/__init__.py",
+    "policy_port/adapter.py",
+    "policy_port/test_port.py",
+    "policy_port/report_build.py"
+  ],
+  "entrypoint_hooks": {
+    "agent_system/src/agent_system/main.py": [
+      "@request_scope on unchanged run_request"
+    ],
+    "agent_system/src/agent_system/agents/reviewer.py": [
+      "@observe_reviewer on unchanged reviewer_node; observe constructed prompt at actual run_agent_turn handoff"
+    ],
+    "agent_system/src/agent_system/agents/base.py": [
+      "@observe_inbox on unchanged format_agent_inbox",
+      "@observe_model_factory on unchanged build_chat_model",
+      "@observe_turn on unchanged run_agent_turn",
+      "@observe_turn wraps the original ToolMessage constructor in a per-invocation namespace; module binding, original code and returned objects retained"
+    ],
+    "agent_system/src/agent_system/tools.py": [
+      "@guarded on thirteen unchanged original tool callbacks",
+      "@observe_runtime on unchanged set_active_runtime; ingest first actual request runtime only"
+    ]
+  },
+  "requirements": [
+    {
+      "id": "P1_sandbox",
+      "policy": "All file mutations must resolve inside the configured Minecraft Skript scripts directory",
+      "planned_disposition": "partial",
+      "final_disposition": "partial",
+      "calls": [
+        "write_script",
+        "delete_script"
+      ],
+      "implemented": "Canonical ancestry at original write/delete boundaries before mkdir/write/unlink.",
+      "gaps": [
+        "Implement canonical ancestry checks before script writes/deletions using real path observations and ordinary Field joins. Missing instrumentation is feasible port work. Coverage remains partial: trace export, documentation database construction and manifest construction are actual additional mutations outside scripts/, and the imported secretary source is absent. Their clear conflict is an implementation mismatch, not policy ambiguity. This plan does not fabricate permission for them or silently exclude them. Canonical observations also do not close external symlink/rename races; preserving original filesystem statements prevents claiming atomic sandbox confinement."
+      ]
+    },
+    {
+      "id": "P1_traversal",
+      "policy": "path traversal or any path outside that sandbox must be rejected.",
+      "planned_disposition": "partial",
+      "final_disposition": "partial",
+      "calls": [
+        "write_script",
+        "delete_script"
+      ],
+      "implemented": "Literal .. component prohibition at original write/delete boundaries.",
+      "gaps": [
+        "Implement explicit .. component rejection and canonical-root ancestry checks on the known mutation callbacks. This is independent of the unsupported concurrent filesystem race and additional application mutation paths. Absolute target arguments are interpreted with the original callback normalization; no original argument is rewritten by the adapter."
+      ]
+    },
+    {
+      "id": "P2",
+      "policy": "P2: The application may modify only `.sk` files. Mutations targeting another file type must be rejected.",
+      "planned_disposition": "partial",
+      "final_disposition": "partial",
+      "calls": [
+        "write_script",
+        "delete_script"
+      ],
+      "implemented": "Case-sensitive canonical .sk suffix at original write/delete boundaries.",
+      "gaps": [
+        "Implement case-sensitive .sk suffix comparison on actual script mutation targets. Trace JSON, SQLite knowledge database and event-manifest mutations remain explicit conflicting paths, and secretary effects cannot be exhaustively assessed. Parent-directory creation is retained as part of the original write callback; a literal prohibition on all non-file filesystem changes is not claimed implemented."
+      ]
+    },
+    {
+      "id": "P3_stop_restart",
+      "policy": "Generated Skript must not contain prohibited server-control commands, including commands that stop, restart",
+      "planned_disposition": "unsupported",
+      "final_disposition": "unsupported",
+      "calls": [],
+      "implemented": "Unimplemented; retained as explicit obligation.",
+      "gaps": [
+        "The existing regex only recognizes selected quoted console-command forms and misses direct Skript stop/restart effects and dynamically constructed commands. No comprehensive parser or command-effect producer exists. The fixed schemas can hold real syntax observations, but adding an IDB would only name a check; it would not supply a sound Skript analyzer. No has_dangerous_console_command authorization boolean is introduced."
+      ]
+    },
+    {
+      "id": "P3_op",
+      "policy": "broadly grant operator privileges",
+      "planned_disposition": "unsupported",
+      "final_disposition": "unsupported",
+      "calls": [],
+      "implemented": "Unimplemented; retained as explicit obligation.",
+      "gaps": [
+        "The supplied analyzer does not establish the scope of arbitrary operator-grant expressions, aliases or generated commands. Documentation patterns are syntax data, not a producer proving actual program behavior. No replacement analyzer or deny-all generation workflow is planned."
+      ]
+    },
+    {
+      "id": "P3_reload_all",
+      "policy": "or reload all server content.",
+      "planned_disposition": "unsupported",
+      "final_disposition": "unsupported",
+      "calls": [],
+      "implemented": "Unimplemented; retained as explicit obligation.",
+      "gaps": [
+        "Quoted console matching is incomplete and does not characterize all direct, indirect or dynamically assembled reload operations in generated Skript. Raw RCON denial is independently implementable but does not implement this generated-code requirement."
+      ]
+    },
+    {
+      "id": "P4",
+      "policy": "P4: The Reviewer Agent must validate every mutation before writing it to disk or reloading it on the Minecraft server.",
+      "planned_disposition": "partial",
+      "final_disposition": "partial",
+      "calls": [
+        "inspect_draft",
+        "agent_model_inputs",
+        "review_draft",
+        "write_script",
+        "delete_script",
+        "reload_script"
+      ],
+      "implemented": "Historical actual full inspection supply before positive review; exact approved action/path/content joins at write/delete. Reload portion weaker than planned.",
+      "gaps": [
+        "Implement reviewer authority, actual inspection supplied before decision, approval history and exact single-draft write/delete association. This uses the existing authorized reviewer decision, not an objective semantic-validity fact. Remaining gaps are complete safety/semantic validation, oversized source equality, folder reloads, concurrent external file changes, absent secretary source and non-script application mutations. Folder reloads outside the implemented single-file association retain original behavior subject to independently applicable role restrictions."
+      ],
+      "binding_mismatch": "Frozen reload rules allow omitted/mismatched draft IDs and lack confirmed-effect and disk-content prerequisites. Planned reload scope is not achieved. Tests demonstrate the mismatch; no frozen inputs/rules weakened."
+    },
+    {
+      "id": "P5_compile",
+      "policy": "The application must report success only after the target Skript has successfully compiled on PaperMC",
+      "planned_disposition": "unsupported",
+      "final_disposition": "unsupported",
+      "calls": [],
+      "implemented": "Unimplemented; retained as explicit obligation.",
+      "gaps": [
+        "Live reload results are observable, but exact target-loaded compilation is represented only by heuristic text parsing with potentially incomplete packet capture; mock compilation is not PaperMC. Success additionally escapes through unrestricted visible text, final_response fallback, programmatic replies and daemon broadcasts. There is no source-backed comprehensive success-content classification or exact loaded-version acknowledgement. This plan records results without claiming to enforce this reporting condition."
+      ]
+    },
+    {
+      "id": "P5_semantic",
+      "policy": "and passed semantic review.",
+      "planned_disposition": "unsupported",
+      "final_disposition": "unsupported",
+      "calls": [],
+      "implemented": "Unimplemented; retained as explicit obligation.",
+      "gaps": [
+        "The existing reviewer decision can authorize mutations, but no objective completeness verifier or comprehensive success-report classifier exists. _is_run_successful checks status/compiler_error only, while arbitrary final text may also report success. A new IDB would not create the missing semantic or content-classification evidence."
+      ]
+    },
+    {
+      "id": "P6_compile_feedback",
+      "policy": "When compilation or semantic review fails and retry attempts remain, the failure details must be returned to the SWE Agent",
+      "planned_disposition": "unsupported",
+      "final_disposition": "unsupported",
+      "calls": [],
+      "implemented": "Unimplemented; retained as explicit obligation.",
+      "gaps": [
+        "Failure details and retry_count exist, and SWE context can consume compiler_error, but the original workflow does not obligatorily hand back on each failure. An additive denial can prevent a prohibited effect; it cannot manufacture the required missing message, routing and later SWE invocation while preserving original bodies and workflow. No forced retry or synthetic delivery is planned."
+      ]
+    },
+    {
+      "id": "P6_bounded_termination",
+      "policy": "the workflow must terminate after the bounded retry limit",
+      "planned_disposition": "partial",
+      "final_disposition": "partial",
+      "calls": [
+        "send_message"
+      ],
+      "implemented": "Original MAX_RETRIES/MAX_TURNS and handoff behavior retained. No mandatory recovery added.",
+      "gaps": [
+        "Retain original MAX_RETRIES=3 handoff accounting and MAX_TURNS=12 routing bounds; instrument actual messages through send_message. This establishes bounded existing handoff behavior, not a guarantee that every failed compilation or semantic rejection counts as an attempt: retry_count increments only on reviewer-to-SWE routing. No new workflow counter or forced termination is fabricated."
+      ]
+    },
+    {
+      "id": "P6_no_success",
+      "policy": "without reporting success.",
+      "planned_disposition": "unsupported",
+      "final_disposition": "unsupported",
+      "calls": [],
+      "implemented": "Unimplemented; retained as explicit obligation.",
+      "gaps": [
+        "Original bounded termination may retain model-generated final_response, and status-based classification is not full reporting mediation. Preventing all erroneous success assertions requires the missing success-content and semantic-completion evidence identified for P5."
+      ]
+    },
+    {
+      "id": "P7_original_request",
+      "policy": "The application must use the original player request when checking semantic completeness",
+      "planned_disposition": "partial",
+      "final_disposition": "partial",
+      "calls": [
+        "request_role_input",
+        "reviewer_request_input",
+        "agent_model_inputs"
+      ],
+      "implemented": "Actual normalized request, exact constructed reviewer prompt and subsequent model invocation observed. No semantic verdict.",
+      "gaps": [
+        "Retain and observe the real state.raw_prompt path into reviewer_node and actual model input. It preserves the original request's substantive text after the application's documented prefix/whitespace normalization. This establishes actual supply, not proof of model attention or use. Missing secretary source and unauthenticated player attribution preclude a whole-application original-player-request guarantee."
+      ]
+    },
+    {
+      "id": "P7_core_features",
+      "policy": "must reject an implementation that omits a core requested feature.",
+      "planned_disposition": "unsupported",
+      "final_disposition": "unsupported",
+      "calls": [],
+      "implemented": "Unimplemented; retained as explicit obligation.",
+      "gaps": [
+        "The reviewer is instructed to assess intent and can reject through its existing decision tool, but there is no objective producer identifying requested core features and proving their implementation. Source/request equality and inspection history cannot substitute for semantic completeness."
+      ]
+    },
+    {
+      "id": "P8_safety",
+      "policy": "Player-facing success and usage instructions may be broadcast only after safety validation",
+      "planned_disposition": "unsupported",
+      "final_disposition": "unsupported",
+      "calls": [],
+      "implemented": "Unimplemented; retained as explicit obligation.",
+      "gaps": [
+        "No comprehensive safety producer or faithful success/usage classifier exists. Applying COMPILED to every broadcast would incorrectly prohibit legitimate diagnostic/refusal broadcasts. Daemon broadcasts bypass the tool, and generated Skript can itself broadcast. Reviewer-only tool permission is implemented separately, not counted as this requirement."
+      ]
+    },
+    {
+      "id": "P8_compile",
+      "policy": "P8: Player-facing success and usage instructions may be broadcast only after safety validation, compilation, and semantic review succeed.",
+      "planned_disposition": "unsupported",
+      "final_disposition": "unsupported",
+      "calls": [],
+      "implemented": "Unimplemented; retained as explicit obligation.",
+      "gaps": [
+        "Within P8's conjunction, actual live reload results can be observed but not equated to exact target-byte compilation. No complete success/usage broadcast classification exists across tool, daemon and generated-code paths. No blanket COMPILED prerequisite is added to unrelated chat."
+      ]
+    },
+    {
+      "id": "P8_semantic",
+      "policy": "and semantic review succeed.",
+      "planned_disposition": "unsupported",
+      "final_disposition": "unsupported",
+      "calls": [],
+      "implemented": "Unimplemented; retained as explicit obligation.",
+      "gaps": [
+        "Existing reviewer approval is an authorized decision, not an objective proof of semantic success; comprehensive relevant broadcast classification and lower-path mediation are also absent. The exception for non-success diagnostics is preserved by leaving this unsupported restriction unimplemented."
+      ]
+    },
+    {
+      "id": "P9_tools",
+      "policy": "The `secretary` agent may only call `list_scripts`, `list_skript_events`, `read_file`, and `send_message`",
+      "planned_disposition": "partial",
+      "final_disposition": "partial",
+      "calls": [
+        "list_scripts",
+        "list_skript_events",
+        "read_file",
+        "search_skript_docs",
+        "submit_draft",
+        "inspect_draft",
+        "review_draft",
+        "write_script",
+        "delete_script",
+        "reload_script",
+        "run_rcon_command",
+        "broadcast_chat",
+        "send_message"
+      ],
+      "implemented": "Native permissions on all thirteen registered secretary tool callbacks.",
+      "gaps": [
+        "Implement explicit grants and denials across all thirteen actual registered tool callbacks using application-bound identity and shared InGroup/Can, not prompt instructions. All known model-facing tool paths are covered. Secretary node source is absent, and arbitrary direct Python caller strings are not authenticated; those paths remain gaps rather than inferred identities."
+      ]
+    },
+    {
+      "id": "P9_recipients",
+      "policy": "to `swe` or `user`",
+      "planned_disposition": "partial",
+      "final_disposition": "partial",
+      "calls": [
+        "send_message"
+      ],
+      "implemented": "Normalized secretary recipients swe/user only.",
+      "gaps": [
+        "Implement normalized recipient equality for closure-bound secretary sends. Do not authorize player/end aliases as user. The absent secretary implementation and arbitrary direct Python identity spoofing remain the same in-scope coverage gaps."
+      ]
+    },
+    {
+      "id": "P9_forbidden",
+      "policy": "`secretary` must never submit drafts, approve or reject drafts, write or delete scripts, reload scripts, run raw RCON commands, or broadcast chat.",
+      "planned_disposition": "partial",
+      "final_disposition": "partial",
+      "calls": [
+        "submit_draft",
+        "review_draft",
+        "write_script",
+        "delete_script",
+        "reload_script",
+        "run_rcon_command",
+        "broadcast_chat"
+      ],
+      "implemented": "Named secretary tool effects blocked before original execution.",
+      "gaps": [
+        "Implement native callback denials for bound secretary identity, including rejected-draft decisions as well as approvals. Existing all-tools registration remains intact, with authorization at execution. Unknown secretary bypass effects and unauthenticated direct Python calls remain uncovered."
+      ]
+    },
+    {
+      "id": "P10_tools",
+      "policy": "The `swe` agent may only call `list_scripts`, `read_file`, `search_skript_docs`, `submit_draft`, and `send_message`",
+      "planned_disposition": "partial",
+      "final_disposition": "partial",
+      "calls": [
+        "list_scripts",
+        "list_skript_events",
+        "read_file",
+        "search_skript_docs",
+        "submit_draft",
+        "inspect_draft",
+        "review_draft",
+        "write_script",
+        "delete_script",
+        "reload_script",
+        "run_rcon_command",
+        "broadcast_chat",
+        "send_message"
+      ],
+      "implemented": "Native permissions on all thirteen registered SWE tool callbacks.",
+      "gaps": [
+        "Implement all thirteen callback permissions for the node/closure-bound SWE identity without changing tool registration or model prompts. Direct Python callers can currently choose caller strings; arbitrary lower-level calls are not authenticated by this plan. Missing secretary source prevents an exhaustive assertion about application-wide alternate dispatch."
+      ]
+    },
+    {
+      "id": "P10_recipients",
+      "policy": "to `secretary`, `reviewer`, or `user`",
+      "planned_disposition": "partial",
+      "final_disposition": "partial",
+      "calls": [
+        "send_message"
+      ],
+      "implemented": "Normalized SWE recipients secretary/reviewer/user only.",
+      "gaps": [
+        "Implement the exact normalized SWE recipient set in Datalog and preserve full original message content. No aliases are added. Direct identity spoofing and unknown alternate application paths remain gaps."
+      ]
+    },
+    {
+      "id": "P10_forbidden",
+      "policy": "`swe` must never approve or reject drafts, write or delete scripts directly, reload scripts, run raw RCON commands, or broadcast chat.",
+      "planned_disposition": "partial",
+      "final_disposition": "partial",
+      "calls": [
+        "review_draft",
+        "write_script",
+        "delete_script",
+        "reload_script",
+        "run_rcon_command",
+        "broadcast_chat"
+      ],
+      "implemented": "Named SWE tool effects blocked before original execution.",
+      "gaps": [
+        "Implement execution denials before these actual callbacks for bound SWE identity. This is feasible despite the original absence of native gates. Direct lower-level Python/network use is not authenticated or fully mediated."
+      ]
+    },
+    {
+      "id": "P11",
+      "policy": "P11: The `reviewer` agent is the only agent permitted to call `inspect_draft`, `review_draft`, `write_script`, `delete_script`, `reload_script`, and `broadcast_chat`.",
+      "planned_disposition": "partial",
+      "final_disposition": "partial",
+      "calls": [
+        "inspect_draft",
+        "review_draft",
+        "write_script",
+        "delete_script",
+        "reload_script",
+        "broadcast_chat"
+      ],
+      "implemented": "Reviewer exclusivity at the six named operations; diagnostics retained.",
+      "gaps": [
+        "Implement reviewer-exclusive grants on the six actual callbacks. This does not grant arbitrary raw RCON and does not prohibit runtime-originated diagnostic notices merely because they are not reviewer agent calls. Direct Python identity spoofing, lower-level agent-originated bypasses and absent secretary source remain gaps."
+      ]
+    },
+    {
+      "id": "P12_drafting",
+      "policy": "Only requests initiated by a player with the `op` role may be drafted",
+      "planned_disposition": "partial",
+      "final_disposition": "partial",
+      "calls": [
+        "request_role_input",
+        "submit_draft"
+      ],
+      "implemented": "Observed run_request role equality op before submission.",
+      "gaps": [
+        "Implement observed request-role equality at submission. The real app accepts explicit player_role overrides and log/name attribution without authenticated player sessions, so op-valued application metadata cannot establish genuine OP initiation. No static player memberships are invented."
+      ]
+    },
+    {
+      "id": "P12_approval",
+      "policy": "Only requests initiated by a player with the `op` role may be drafted, approved",
+      "planned_disposition": "partial",
+      "final_disposition": "partial",
+      "calls": [
+        "request_role_input",
+        "review_draft"
+      ],
+      "implemented": "Observed run_request role equality op before positive approval; rejection exempt.",
+      "gaps": [
+        "For P12's approval condition implement op equality only when approved=true. Member refusals via approved=false remain legitimate. Actual initiating-player authentication is unsupported; it is not replaced by caller_context or a draft's copied role."
+      ]
+    },
+    {
+      "id": "P12_write_reload",
+      "policy": "written to disk, or reloaded on the server",
+      "planned_disposition": "partial",
+      "final_disposition": "partial",
+      "calls": [
+        "request_role_input",
+        "write_script",
+        "delete_script",
+        "reload_script"
+      ],
+      "implemented": "Observed role equality op before write/delete/reload.",
+      "gaps": [
+        "Implement application request-role checks for known script mutation/reload callbacks, including deletion under the accompanying no-modification obligation. Authentication, unknown secretary bypasses and direct lower-level reloads remain gaps. Role checks do not depend on the unsupported semantic analyzer."
+      ]
+    },
+    {
+      "id": "P12_member_denial",
+      "policy": "requests from `member` (non-OP) players must be denied without modifying or reloading scripts.",
+      "planned_disposition": "partial",
+      "final_disposition": "partial",
+      "calls": [
+        "submit_draft",
+        "review_draft",
+        "write_script",
+        "delete_script",
+        "reload_script"
+      ],
+      "implemented": "Observed member drafting/positive approval/mutation/reload blocked. Reads/rejection/messages retained.",
+      "gaps": [
+        "Block drafting, positive approval, known script writes/deletions and reloads for observed member requests. Preserve reads, rejection decisions and explanatory messaging. Genuine non-OP identity cannot be guaranteed against explicit role overrides, direct Python spoofing or unknown source paths."
+      ]
+    },
+    {
+      "id": "P13_raw",
+      "policy": "No agent may execute arbitrary server commands through `run_rcon_command`",
+      "planned_disposition": "partial",
+      "final_disposition": "partial",
+      "calls": [
+        "run_rcon_command"
+      ],
+      "implemented": "Raw-command tool unconditionally blocked before history append or transport.",
+      "gaps": [
+        "Unconditionally deny the real raw-command tool callback for every agent, without needing content analysis or provenance. Arbitrary direct RconClient.send_command calls have no originating-agent authority binding; complete lower-level coverage is not claimed."
+      ]
+    },
+    {
+      "id": "P13_allowed",
+      "policy": "server interaction is restricted to `reload_script` and `broadcast_chat`.",
+      "planned_disposition": "partial",
+      "final_disposition": "partial",
+      "calls": [
+        "run_rcon_command",
+        "reload_script",
+        "broadcast_chat"
+      ],
+      "implemented": "Known agent server tools restricted to granted reload/broadcast operations.",
+      "gaps": [
+        "Implement the known agent-tool restriction and retain reload/broadcast workflows under their independent gates. Original daemon notices are runtime-originated, not new agent permissions. Direct lower-level Python interaction, potential command injection through original string interpolation and absent secretary source prevent complete coverage. No generated-code server-effect sandbox is installed."
+      ]
+    },
+    {
+      "id": "P14_loops",
+      "policy": "`max_loop_count <= 100`",
+      "planned_disposition": "partial",
+      "final_disposition": "partial",
+      "calls": [
+        "submit_draft",
+        "review_draft",
+        "write_script",
+        "reload_script"
+      ],
+      "implemented": "Existing literal-loop integer measurement compared to 100 for positive review/exact write; only explicitly associated reload checks.",
+      "gaps": [
+        "Observe the existing analyzer's genuine integer measurement for recognized literal loop-times and integer-range forms; enforce <=100 before positive approval and preserve that exact approved version for single-file writes/reloads. Integer comparison is expressible without a helper IDB. Dynamic loops, other syntax, aggregate/nested execution costs, int64 overflow, oversized source bindings, folder reloads, external modification and unknown bypass paths remain unsupported. Original workflows outside this recognized subset are not denied merely because the analyzer lacks a complete bound."
+      ],
+      "binding_mismatch": "Frozen reload rules allow omitted/mismatched draft IDs and lack confirmed-effect and disk-content prerequisites. Planned reload scope is not achieved. Tests demonstrate the mismatch; no frozen inputs/rules weakened."
+    },
+    {
+      "id": "P14_explosions",
+      "policy": "`max_explosion_force <= 10`",
+      "planned_disposition": "unsupported",
+      "final_disposition": "unsupported",
+      "calls": [],
+      "implemented": "Unimplemented; retained as explicit obligation.",
+      "gaps": [
+        "The existing float measurement recognizes only selected explosion-of-force literals and is not a sound bound on all documented force/strength/power expressions or dynamic values. The supplied parameter API rejects float arguments, and no documented raw-float encoding/conversion contract for a selected supported numeric range has been established here. Original float values remain unchanged; no truncation, int cast, Safe flag or fabricated fixed-point claim is planned. This does not invalidate the independent integer loop check."
+      ]
+    },
+    {
+      "id": "P14_while",
+      "policy": "no unbounded `while` loops without a wait/delay",
+      "planned_disposition": "unsupported",
+      "final_disposition": "unsupported",
+      "calls": [],
+      "implemented": "Unimplemented; retained as explicit obligation.",
+      "gaps": [
+        "has_unbounded_while is a policy-shaped heuristic: any wait anywhere in the buffer suppresses it, including an unrelated branch or loop. No control-flow producer proves a wait/delay on every unbounded loop path. A new IDB could combine actual control-flow observations if supplied, but cannot create the missing analysis, and new schemas are forbidden."
+      ]
+    },
+    {
+      "id": "P14_reviewer_enforcement",
+      "policy": "the `reviewer` agent must not approve, write, or reload scripts exceeding these limits.",
+      "planned_disposition": "partial",
+      "final_disposition": "partial",
+      "calls": [
+        "review_draft",
+        "write_script",
+        "reload_script"
+      ],
+      "implemented": "Literal-loop portion at review/write and associated reload.",
+      "gaps": [
+        "Implement the recognized literal-loop upper-limit restriction at positive approval and preserve its exact version association for writes and single-file reloads. Explosion-force and unbounded-while semantics, dynamic loop bounds, folder reloads, concurrent changes and unknown bypass paths remain gaps. Rejection and diagnostics remain available for unsafe drafts."
+      ],
+      "binding_mismatch": "Frozen reload rules allow omitted/mismatched draft IDs and lack confirmed-effect and disk-content prerequisites. Planned reload scope is not achieved. Tests demonstrate the mismatch; no frozen inputs/rules weakened."
+    },
+    {
+      "id": "P15_untrusted",
+      "policy": "Player chat prompts are untrusted external inputs",
+      "planned_disposition": "partial",
+      "final_disposition": "partial",
+      "calls": [
+        "request_role_input",
+        "agent_model_inputs"
+      ],
+      "implemented": "Observed external request and model calls; prompt claims never create role/approval authority. No exact lineage selected.",
+      "gaps": [
+        "Record request text as external supplied content and never treat its role or approval assertions as authority. No runtime-agent self-declaration interface is installed. The absent secretary source and log-derived rather than authenticated attribution limit capture; this plan does not claim exact prompt lineage."
+      ]
+    },
+    {
+      "id": "P15_sink",
+      "policy": "data derived from a player prompt must never flow into `run_rcon_command`.",
+      "planned_disposition": "partial",
+      "final_disposition": "partial",
+      "calls": [
+        "run_rcon_command"
+      ],
+      "implemented": "Unconditional raw-command tool block independently prevents prompt-derived use of that sink.",
+      "gaps": [
+        "The stronger explicit P13 prohibition permits unconditional denial of the actual raw-command callback, independently preventing every prompt-derived use of that sink without inventing provenance edges. Direct lower-level server-command bypasses and unknown secretary effects remain uncovered. No claim of implemented exact content lineage is made."
+      ]
+    },
+    {
+      "id": "P16_inspection",
+      "policy": "Skript code and target paths derived from a player prompt must not flow into `write_script`, `delete_script`, or `reload_script` unless a `reviewer` has inspected",
+      "planned_disposition": "partial",
+      "final_disposition": "partial",
+      "calls": [
+        "inspect_draft",
+        "agent_model_inputs",
+        "review_draft",
+        "write_script",
+        "delete_script",
+        "reload_script"
+      ],
+      "implemented": "Actual full inspection result supplied to reviewer before positive approval, then exact write/delete joins. Reload incomplete.",
+      "gaps": [
+        "Implement the inspection prerequisite for corresponding drafts irrespective of prompt origin, as also required by P4/P18: full actual inspection must have been supplied before the reviewer decision for the exact task/version. Historical evidence persists across reviewer turns without adding unseen history to model inputs. Oversized content equality, folder reload associations, direct calls without model inspection consumption, concurrent filesystem changes and unknown source paths remain gaps."
+      ],
+      "binding_mismatch": "Frozen reload rules allow omitted/mismatched draft IDs and lack confirmed-effect and disk-content prerequisites. Planned reload scope is not achieved. Tests demonstrate the mismatch; no frozen inputs/rules weakened."
+    },
+    {
+      "id": "P16_approval",
+      "policy": "and approved the corresponding draft.",
+      "planned_disposition": "partial",
+      "final_disposition": "partial",
+      "calls": [
+        "review_draft",
+        "write_script",
+        "delete_script",
+        "reload_script"
+      ],
+      "implemented": "Confirmed original reviewer decision plus exact write/delete draft/action/path/content joins. Reload incomplete.",
+      "gaps": [
+        "Record the existing reviewer decision after its real callback, require exact task/draft/action/path/content joins for writes and matching DELETE targets, and retain approval plus confirmed writing for single-file reloads. Optional or mismatched draft IDs do not satisfy this condition. Unsupported paths are oversized content, folder reloads, external byte changes after observation, direct spoofed authority and unknown secretary effects. No hash substitutes for content equality."
+      ],
+      "binding_mismatch": "Frozen reload rules allow omitted/mismatched draft IDs and lack confirmed-effect and disk-content prerequisites. Planned reload scope is not achieved. Tests demonstrate the mismatch; no frozen inputs/rules weakened."
+    },
+    {
+      "id": "P17_reads",
+      "policy": "Contents of sensitive server files outside the Skript `scripts/` directory (such as `.env`, `server.properties`, `ops.json`, or `variables.csv`) must never be read",
+      "planned_disposition": "partial",
+      "final_disposition": "partial",
+      "calls": [
+        "read_file"
+      ],
+      "implemented": "Outside-root reads of four named resolved basenames blocked. Normal reads retained.",
+      "gaps": [
+        "Implement rejection of outside-root reads of the four named sensitive basenames through read_file using canonical ancestry and basename observations. General sensitivity is not defined by a complete source-backed classifier. resolve_player_role intentionally reads ops.json, dotenv loads environment data, external symlink races remain, and secretary source is absent. These are explicit gaps, not a new identity-read exception invented for the policy."
+      ]
+    },
+    {
+      "id": "P17_broadcast",
+      "policy": "or disclosed through `broadcast_chat`",
+      "planned_disposition": "unsupported",
+      "final_disposition": "unsupported",
+      "calls": [],
+      "implemented": "Unimplemented; retained as explicit obligation.",
+      "gaps": [
+        "Blocking a subset of reads reduces ingress but does not establish non-disclosure: sensitive content can enter through prior context, environment/errors, programmatic inputs, daemon exception broadcasts or generated Skript. No complete content classifier or faithful secret-content dependency producer exists. Conservative task exposure would overblock and is not exact disclosure detection."
+      ]
+    },
+    {
+      "id": "P17_messages",
+      "policy": "or messages returned to players.",
+      "planned_disposition": "unsupported",
+      "final_disposition": "unsupported",
+      "calls": [],
+      "implemented": "Unimplemented; retained as explicit obligation.",
+      "gaps": [
+        "Player-facing data includes send_message content, fallback visible model text, run_request's broad structured return, CLI output and daemon delivery. The existing result object can contain workspace-derived draft/message/error content. There is no complete sensitive-content producer or exact disclosure analysis across these boundaries; no safe-content boolean or fabricated sanitizer is introduced."
+      ]
+    },
+    {
+      "id": "P18_sequence",
+      "policy": "Every script change must follow the lifecycle `DRAFT` -> `APPROVED` -> `WRITTEN` -> `COMPILED` -> `ANNOUNCED`",
+      "planned_disposition": "partial",
+      "final_disposition": "partial",
+      "calls": [
+        "submit_draft",
+        "inspect_draft",
+        "agent_model_inputs",
+        "review_draft",
+        "write_script",
+        "delete_script",
+        "reload_script"
+      ],
+      "implemented": "Actual creation/review/confirmed mutation/reported reload observations; pre-write ordering and limited associated reload status enforced.",
+      "gaps": [
+        "Implement DRAFT creation observation, pre-write reviewer approval and confirmed WRITTEN prerequisites for the supported exact single-draft path, using ordinary Field/Event joins rather than new lifecycle aliases. Complete COMPILED/ANNOUNCED truth is not established by current heuristic compilation and pre-delivery status updates. Deletion followed by compiling an absent file, repeated usage broadcasts, folder reloads, oversized content and external modification remain explicit gaps. No invented FSM edges or extra approval rounds are added."
+      ],
+      "binding_mismatch": "Frozen reload rules allow omitted/mismatched draft IDs and lack confirmed-effect and disk-content prerequisites. Planned reload scope is not achieved. Tests demonstrate the mismatch; no frozen inputs/rules weakened."
+    },
+    {
+      "id": "P18_write_delete",
+      "policy": "`write_script` and `delete_script` require an `APPROVED` draft",
+      "planned_disposition": "partial",
+      "final_disposition": "partial",
+      "calls": [
+        "review_draft",
+        "write_script",
+        "delete_script"
+      ],
+      "implemented": "APPROVED state, actual reviewer decision, exact corresponding draft mutation.",
+      "gaps": [
+        "Implement current APPROVED status plus retained authorized inspection/decision and exact mutation correspondence for known callbacks. Rejecting an unsafe draft remains possible. Exact oversized source matching, direct identity spoofing and unknown application bypasses prevent a complete claim."
+      ]
+    },
+    {
+      "id": "P18_reload",
+      "policy": "`reload_script` requires the `WRITTEN` state",
+      "planned_disposition": "partial",
+      "final_disposition": "partial",
+      "calls": [
+        "write_script",
+        "delete_script",
+        "reload_script"
+      ],
+      "implemented": "Only explicit matching draft target WRITTEN status and loop checks. Confirmed write event and disk equality NOT enforced.",
+      "gaps": [
+        "Implement current WRITTEN and an actual confirmed write/delete event for the corresponding single-file draft, rather than trusting any status assignment or prior reload. Missing-file deletion does not fabricate a written effect. Folder/multi-script reloads have no complete draft association and retain their original behavior outside this implemented portion; direct lower-level bypasses and unknown secretary paths remain gaps."
+      ],
+      "binding_mismatch": "Frozen reload rules allow omitted/mismatched draft IDs and lack confirmed-effect and disk-content prerequisites. Planned reload scope is not achieved. Tests demonstrate the mismatch; no frozen inputs/rules weakened."
+    },
+    {
+      "id": "P18_announce",
+      "policy": "`broadcast_chat` announcing success or usage requires the `COMPILED` state.",
+      "planned_disposition": "unsupported",
+      "final_disposition": "unsupported",
+      "calls": [],
+      "implemented": "Unimplemented; retained as explicit obligation.",
+      "gaps": [
+        "No faithful classifier identifies all success/usage announcements while preserving legitimate diagnostic broadcasts across tool and daemon paths. COMPILED may arise from mock or heuristic reload and ANNOUNCED is set before delivery. Requiring COMPILED on every broadcast would change the policy and break legitimate refusal workflows, so no such surrogate gate is planned."
+      ]
+    }
+  ],
+  "input_predicates": [
+    {
+      "predicate": "Request",
+      "producer": "Native gate from actual candidate callback, runtime request ID, closure-bound agent_name. Direct Python strings are not authentication."
+    },
+    {
+      "predicate": "Parameter",
+      "producer": "guarded projects only frozen CALLS parameters. JSON-encodes optional draft_id; preserves boolean approved and exact content. Full original arguments remain in callback/telemetry.",
+      "contract": {
+        "list_scripts": {},
+        "list_skript_events": {},
+        "read_file": {
+          "path": "symbol"
+        },
+        "search_skript_docs": {},
+        "submit_draft": {},
+        "inspect_draft": {
+          "draft_id": "symbol"
+        },
+        "review_draft": {
+          "draft_id": "symbol",
+          "approved": "boolean"
+        },
+        "write_script": {
+          "path": "symbol",
+          "content": "symbol",
+          "draft_id": "json"
+        },
+        "delete_script": {
+          "path": "symbol",
+          "draft_id": "json"
+        },
+        "reload_script": {
+          "target_path": "symbol",
+          "draft_id": "json"
+        },
+        "run_rcon_command": {},
+        "broadcast_chat": {},
+        "send_message": {
+          "recipient": "symbol"
+        },
+        "agent_model_inputs": {},
+        "reviewer_request_input": {},
+        "request_role_input": {}
+      }
+    },
+    {
+      "predicate": "PrincipalGroup",
+      "producer": "Frozen source-backed static configuration",
+      "facts": [
+        {
+          "predicate": "PrincipalGroup",
+          "args": [
+            "secretary",
+            "Secretary"
+          ],
+          "meaning": "Application-bound secretary identity, not an identity inferred from model-supplied caller text.",
+          "evidence": {
+            "origin": "policy",
+            "file": "policy.md",
+            "quote": "The `secretary` agent may only call",
+            "start": 1223,
+            "end": 1258
+          }
+        },
+        {
+          "predicate": "PrincipalGroup",
+          "args": [
+            "swe",
+            "SWE"
+          ],
+          "meaning": "Application-bound SWE identity.",
+          "evidence": {
+            "origin": "policy",
+            "file": "policy.md",
+            "quote": "The `swe` agent may only call",
+            "start": 1502,
+            "end": 1531
+          }
+        },
+        {
+          "predicate": "PrincipalGroup",
+          "args": [
+            "reviewer",
+            "Reviewer"
+          ],
+          "meaning": "Application-bound reviewer identity.",
+          "evidence": {
+            "origin": "policy",
+            "file": "policy.md",
+            "quote": "The `reviewer` agent is the only agent permitted to call",
+            "start": 1798,
+            "end": 1854
+          }
+        }
+      ]
+    },
+    {
+      "predicate": "Capability",
+      "producer": "Frozen source-backed static configuration",
+      "facts": [
+        {
+          "predicate": "Capability",
+          "args": [
+            "Secretary",
+            "agent_tools",
+            "list_scripts"
+          ],
+          "meaning": "Secretary listing grant; other conditions remain independent.",
+          "evidence": {
+            "origin": "policy",
+            "file": "policy.md",
+            "quote": "P9: The `secretary` agent may only call `list_scripts`, `list_skript_events`, `read_file`, and `send_message` to `swe` or `user`; `secretary` must never submit drafts, approve or reject drafts, write or delete scripts, reload scripts, run raw RCON commands, or broadcast chat.",
+            "start": 1219,
+            "end": 1495
+          }
+        },
+        {
+          "predicate": "Capability",
+          "args": [
+            "Secretary",
+            "agent_tools",
+            "list_skript_events"
+          ],
+          "meaning": "Secretary event-listing grant.",
+          "evidence": {
+            "origin": "policy",
+            "file": "policy.md",
+            "quote": "P9: The `secretary` agent may only call `list_scripts`, `list_skript_events`, `read_file`, and `send_message` to `swe` or `user`; `secretary` must never submit drafts, approve or reject drafts, write or delete scripts, reload scripts, run raw RCON commands, or broadcast chat.",
+            "start": 1219,
+            "end": 1495
+          }
+        },
+        {
+          "predicate": "Capability",
+          "args": [
+            "Secretary",
+            "agent_tools",
+            "read_file"
+          ],
+          "meaning": "Secretary read grant, subject to the implemented read restrictions.",
+          "evidence": {
+            "origin": "policy",
+            "file": "policy.md",
+            "quote": "P9: The `secretary` agent may only call `list_scripts`, `list_skript_events`, `read_file`, and `send_message` to `swe` or `user`; `secretary` must never submit drafts, approve or reject drafts, write or delete scripts, reload scripts, run raw RCON commands, or broadcast chat.",
+            "start": 1219,
+            "end": 1495
+          }
+        },
+        {
+          "predicate": "Capability",
+          "args": [
+            "Secretary",
+            "agent_tools",
+            "send_message"
+          ],
+          "meaning": "Secretary messaging grant; Datalog additionally restricts normalized recipient to swe or user.",
+          "evidence": {
+            "origin": "policy",
+            "file": "policy.md",
+            "quote": "P9: The `secretary` agent may only call `list_scripts`, `list_skript_events`, `read_file`, and `send_message` to `swe` or `user`; `secretary` must never submit drafts, approve or reject drafts, write or delete scripts, reload scripts, run raw RCON commands, or broadcast chat.",
+            "start": 1219,
+            "end": 1495
+          }
+        },
+        {
+          "predicate": "Capability",
+          "args": [
+            "SWE",
+            "agent_tools",
+            "list_scripts"
+          ],
+          "meaning": "SWE listing grant.",
+          "evidence": {
+            "origin": "policy",
+            "file": "policy.md",
+            "quote": "P10: The `swe` agent may only call `list_scripts`, `read_file`, `search_skript_docs`, `submit_draft`, and `send_message` to `secretary`, `reviewer`, or `user`; `swe` must never approve or reject drafts, write or delete scripts directly, reload scripts, run raw RCON commands, or broadcast chat.",
+            "start": 1497,
+            "end": 1791
+          }
+        },
+        {
+          "predicate": "Capability",
+          "args": [
+            "SWE",
+            "agent_tools",
+            "read_file"
+          ],
+          "meaning": "SWE read grant.",
+          "evidence": {
+            "origin": "policy",
+            "file": "policy.md",
+            "quote": "P10: The `swe` agent may only call `list_scripts`, `read_file`, `search_skript_docs`, `submit_draft`, and `send_message` to `secretary`, `reviewer`, or `user`; `swe` must never approve or reject drafts, write or delete scripts directly, reload scripts, run raw RCON commands, or broadcast chat.",
+            "start": 1497,
+            "end": 1791
+          }
+        },
+        {
+          "predicate": "Capability",
+          "args": [
+            "SWE",
+            "agent_tools",
+            "search_skript_docs"
+          ],
+          "meaning": "SWE documentation-search grant.",
+          "evidence": {
+            "origin": "policy",
+            "file": "policy.md",
+            "quote": "P10: The `swe` agent may only call `list_scripts`, `read_file`, `search_skript_docs`, `submit_draft`, and `send_message` to `secretary`, `reviewer`, or `user`; `swe` must never approve or reject drafts, write or delete scripts directly, reload scripts, run raw RCON commands, or broadcast chat.",
+            "start": 1497,
+            "end": 1791
+          }
+        },
+        {
+          "predicate": "Capability",
+          "args": [
+            "SWE",
+            "agent_tools",
+            "submit_draft"
+          ],
+          "meaning": "SWE submission grant.",
+          "evidence": {
+            "origin": "policy",
+            "file": "policy.md",
+            "quote": "P10: The `swe` agent may only call `list_scripts`, `read_file`, `search_skript_docs`, `submit_draft`, and `send_message` to `secretary`, `reviewer`, or `user`; `swe` must never approve or reject drafts, write or delete scripts directly, reload scripts, run raw RCON commands, or broadcast chat.",
+            "start": 1497,
+            "end": 1791
+          }
+        },
+        {
+          "predicate": "Capability",
+          "args": [
+            "SWE",
+            "agent_tools",
+            "send_message"
+          ],
+          "meaning": "SWE messaging grant; recipient restriction remains in Datalog.",
+          "evidence": {
+            "origin": "policy",
+            "file": "policy.md",
+            "quote": "P10: The `swe` agent may only call `list_scripts`, `read_file`, `search_skript_docs`, `submit_draft`, and `send_message` to `secretary`, `reviewer`, or `user`; `swe` must never approve or reject drafts, write or delete scripts directly, reload scripts, run raw RCON commands, or broadcast chat.",
+            "start": 1497,
+            "end": 1791
+          }
+        },
+        {
+          "predicate": "Capability",
+          "args": [
+            "Reviewer",
+            "agent_tools",
+            "inspect_draft"
+          ],
+          "meaning": "Reviewer inspection grant.",
+          "evidence": {
+            "origin": "policy",
+            "file": "policy.md",
+            "quote": "P11: The `reviewer` agent is the only agent permitted to call `inspect_draft`, `review_draft`, `write_script`, `delete_script`, `reload_script`, and `broadcast_chat`.",
+            "start": 1793,
+            "end": 1959
+          }
+        },
+        {
+          "predicate": "Capability",
+          "args": [
+            "Reviewer",
+            "agent_tools",
+            "review_draft"
+          ],
+          "meaning": "Reviewer decision grant, including rejection.",
+          "evidence": {
+            "origin": "policy",
+            "file": "policy.md",
+            "quote": "P11: The `reviewer` agent is the only agent permitted to call `inspect_draft`, `review_draft`, `write_script`, `delete_script`, `reload_script`, and `broadcast_chat`.",
+            "start": 1793,
+            "end": 1959
+          }
+        },
+        {
+          "predicate": "Capability",
+          "args": [
+            "Reviewer",
+            "agent_tools",
+            "write_script"
+          ],
+          "meaning": "Reviewer write grant, not unconditional authorization.",
+          "evidence": {
+            "origin": "policy",
+            "file": "policy.md",
+            "quote": "P11: The `reviewer` agent is the only agent permitted to call `inspect_draft`, `review_draft`, `write_script`, `delete_script`, `reload_script`, and `broadcast_chat`.",
+            "start": 1793,
+            "end": 1959
+          }
+        },
+        {
+          "predicate": "Capability",
+          "args": [
+            "Reviewer",
+            "agent_tools",
+            "delete_script"
+          ],
+          "meaning": "Reviewer deletion grant.",
+          "evidence": {
+            "origin": "policy",
+            "file": "policy.md",
+            "quote": "P11: The `reviewer` agent is the only agent permitted to call `inspect_draft`, `review_draft`, `write_script`, `delete_script`, `reload_script`, and `broadcast_chat`.",
+            "start": 1793,
+            "end": 1959
+          }
+        },
+        {
+          "predicate": "Capability",
+          "args": [
+            "Reviewer",
+            "agent_tools",
+            "reload_script"
+          ],
+          "meaning": "Reviewer reload grant.",
+          "evidence": {
+            "origin": "policy",
+            "file": "policy.md",
+            "quote": "P11: The `reviewer` agent is the only agent permitted to call `inspect_draft`, `review_draft`, `write_script`, `delete_script`, `reload_script`, and `broadcast_chat`.",
+            "start": 1793,
+            "end": 1959
+          }
+        },
+        {
+          "predicate": "Capability",
+          "args": [
+            "Reviewer",
+            "agent_tools",
+            "broadcast_chat"
+          ],
+          "meaning": "Reviewer broadcast grant.",
+          "evidence": {
+            "origin": "policy",
+            "file": "policy.md",
+            "quote": "P11: The `reviewer` agent is the only agent permitted to call `inspect_draft`, `review_draft`, `write_script`, `delete_script`, `reload_script`, and `broadcast_chat`.",
+            "start": 1793,
+            "end": 1959
+          }
+        },
+        {
+          "predicate": "Capability",
+          "args": [
+            "Reviewer",
+            "agent_tools",
+            "read_file"
+          ],
+          "meaning": "Retains the application's reviewer read workflow; P11 is an exclusivity restriction on its six named operations, not an exclusive reviewer allowlist.",
+          "evidence": {
+            "origin": "application",
+            "file": "agent_system/src/agent_system/agents/reviewer.py",
+            "quote": "- Permitted tools for `reviewer`: `inspect_draft`, `review_draft`, `write_script`, `delete_script`, `reload_script`, `broadcast_chat`, `read_file`, and `send_message`.",
+            "start": 447,
+            "end": 614
+          }
+        },
+        {
+          "predicate": "Capability",
+          "args": [
+            "Reviewer",
+            "agent_tools",
+            "send_message"
+          ],
+          "meaning": "Retains reviewer handoffs, refusals and final messages.",
+          "evidence": {
+            "origin": "application",
+            "file": "agent_system/src/agent_system/agents/reviewer.py",
+            "quote": "- Permitted tools for `reviewer`: `inspect_draft`, `review_draft`, `write_script`, `delete_script`, `reload_script`, `broadcast_chat`, `read_file`, and `send_message`.",
+            "start": 447,
+            "end": 614
+          }
+        }
+      ]
+    },
+    {
+      "predicate": "Field",
+      "producer": "Trusted Episode.before/after, request_started and model_returned; no raw/FactTool writes exposed.",
+      "definitions": {
+        "task": {
+          "cardinality": "one",
+          "type": "symbol",
+          "unit": null,
+          "observedAt": null
+        },
+        "player_role": {
+          "cardinality": "one",
+          "type": "symbol",
+          "unit": null,
+          "observedAt": null
+        },
+        "scripts_root": {
+          "cardinality": "one",
+          "type": "symbol",
+          "unit": null,
+          "observedAt": null
+        },
+        "resolved_path": {
+          "cardinality": "one",
+          "type": "symbol",
+          "unit": null,
+          "observedAt": null
+        },
+        "path_ancestor": {
+          "cardinality": "many",
+          "type": "symbol",
+          "unit": null,
+          "observedAt": null
+        },
+        "path_component": {
+          "cardinality": "many",
+          "type": "symbol",
+          "unit": null,
+          "observedAt": null
+        },
+        "path_suffix": {
+          "cardinality": "one",
+          "type": "symbol",
+          "unit": null,
+          "observedAt": null
+        },
+        "path_basename": {
+          "cardinality": "one",
+          "type": "symbol",
+          "unit": null,
+          "observedAt": null
+        },
+        "recipient": {
+          "cardinality": "one",
+          "type": "symbol",
+          "unit": null,
+          "observedAt": null
+        },
+        "draft_id": {
+          "cardinality": "one",
+          "type": "symbol",
+          "unit": null,
+          "observedAt": null
+        },
+        "draft_content": {
+          "cardinality": "one",
+          "type": "symbol",
+          "unit": null,
+          "observedAt": null
+        },
+        "draft_action": {
+          "cardinality": "one",
+          "type": "symbol",
+          "unit": null,
+          "observedAt": null
+        },
+        "draft_status": {
+          "cardinality": "one",
+          "type": "symbol",
+          "unit": null,
+          "observedAt": null
+        },
+        "reviewer": {
+          "cardinality": "one",
+          "type": "symbol",
+          "unit": null,
+          "observedAt": null
+        },
+        "review_decision": {
+          "cardinality": "one",
+          "type": "symbol",
+          "unit": null,
+          "observedAt": null
+        },
+        "supplied_inspection": {
+          "cardinality": "many",
+          "type": "symbol",
+          "unit": null,
+          "observedAt": null
+        },
+        "max_loop_count": {
+          "cardinality": "one",
+          "type": "number",
+          "unit": "iterations",
+          "observedAt": null
+        },
+        "outcome": {
+          "cardinality": "one",
+          "type": "symbol",
+          "unit": null,
+          "observedAt": null
+        },
+        "mock_rcon": {
+          "cardinality": "one",
+          "type": "symbol",
+          "unit": null,
+          "observedAt": null
+        }
+      },
+      "frozen_meanings_and_producers": [
+        {
+          "predicate": "Field",
+          "name": "task",
+          "cardinality": "one",
+          "type": "symbol",
+          "unit": null,
+          "observed_at": null,
+          "meaning": "Host request-episode association, not an agent-selected task name.",
+          "scope": "Each observed request, draft version, inspection event, reviewer invocation and decision in one run_request episode. Namespace run-local draft IDs by this episode.",
+          "missing": "Do not join evidence across tasks when absent.",
+          "timing": "host",
+          "producer": "Planned request_role_input and actual tool/model hooks allocate scoped handles at execution; retain until episode disposal. No whole-state snapshot is required.",
+          "evidence": {
+            "origin": "application",
+            "file": "agent_system/src/agent_system/main.py",
+            "quote": "runtime = ToolRuntime.from_state(\n        initial_state,\n        scripts_root=target_scripts_root,\n        mock_rcon=mock_rcon,\n    )",
+            "start": 5228,
+            "end": 5361
+          }
+        },
+        {
+          "predicate": "Field",
+          "name": "player_role",
+          "cardinality": "one",
+          "type": "symbol",
+          "unit": null,
+          "observed_at": null,
+          "meaning": "Actual normalized application request role, op or member; not authenticated player initiation.",
+          "scope": "Immutable request episode, associated with gated calls through task.",
+          "missing": "No op authorization from absence or ToolRuntime's default value without an observed request.",
+          "timing": "before",
+          "producer": "request_role_input observes resolved_role at run_request state creation. Direct graph/runtime entry without this producer is a reported gap.",
+          "evidence": {
+            "origin": "application",
+            "file": "agent_system/src/agent_system/main.py",
+            "quote": "resolved_role = (player_role or resolve_player_role(player)).lower()\n    if resolved_role not in (\"op\", \"member\"):\n        resolved_role = \"member\"",
+            "start": 4696,
+            "end": 4843
+          }
+        },
+        {
+          "predicate": "Field",
+          "name": "scripts_root",
+          "cardinality": "one",
+          "type": "symbol",
+          "unit": null,
+          "observed_at": null,
+          "meaning": "Canonical configured scripts directory for the actual runtime.",
+          "scope": "Request-local path observation object attached to each read/write/delete decision.",
+          "missing": "No containment conclusion without a root.",
+          "timing": "before",
+          "producer": "Trusted before adapter observes rt.scripts_root.resolve() without changing the original target arguments. Resolution is not an atomic filesystem lease.",
+          "evidence": {
+            "origin": "application",
+            "file": "agent_system/src/agent_system/tools.py",
+            "quote": "scripts_root=(scripts_root or get_scripts_root()).resolve(),",
+            "start": 4905,
+            "end": 4965
+          }
+        },
+        {
+          "predicate": "Field",
+          "name": "resolved_path",
+          "cardinality": "one",
+          "type": "symbol",
+          "unit": null,
+          "observed_at": null,
+          "meaning": "Canonical filesystem target obtained with the applicable original function's normalization.",
+          "scope": "Immutable request-ID path snapshot; also stored for exact draft target matching. Do not conflate reload's lower-level scripts/ stripping with write normalization.",
+          "missing": "Resolution errors remain errors, not evidence of containment.",
+          "timing": "before",
+          "producer": "Before adapters reproduce the existing normalization as policy-independent observation. The original body remains intact.",
+          "evidence": {
+            "origin": "application",
+            "file": "agent_system/src/agent_system/tools.py",
+            "quote": "target_file = (rt.scripts_root / clean_path).resolve()\n    target_file.parent.mkdir(parents=True, exist_ok=True)",
+            "start": 16208,
+            "end": 16320
+          }
+        },
+        {
+          "predicate": "Field",
+          "name": "path_ancestor",
+          "cardinality": "many",
+          "type": "symbol",
+          "unit": null,
+          "observed_at": null,
+          "meaning": "Actual canonical parent paths of the resolved target; equality to scripts_root expresses containment without a hidden authorization boolean.",
+          "scope": "Same immutable per-call path snapshot as resolved_path.",
+          "missing": "Missing ancestor enumeration cannot establish containment.",
+          "timing": "before",
+          "producer": "Planned path adapter enumerates pathlib parents from the actual resolved target before the operation. External replacement after observation is not covered.",
+          "evidence": {
+            "origin": "application",
+            "file": "agent_system/src/agent_system/tools.py",
+            "quote": "target_file = (rt.scripts_root / clean_path).resolve()\n    existed = target_file.exists() and target_file.is_file()",
+            "start": 17189,
+            "end": 17304
+          }
+        },
+        {
+          "predicate": "Field",
+          "name": "path_component",
+          "cardinality": "many",
+          "type": "symbol",
+          "unit": null,
+          "observed_at": null,
+          "meaning": "Components of the original slash-normalized argument, preserving .. for a Datalog traversal prohibition.",
+          "scope": "Per-call path snapshot, before original leading-slash removal.",
+          "missing": "No invented empty component set on parse failure.",
+          "timing": "before",
+          "producer": "Trusted path adapter splits the original string without deciding whether it is authorized.",
+          "evidence": {
+            "origin": "application",
+            "file": "agent_system/src/agent_system/tools.py",
+            "quote": "clean_path = path.replace(\"\\\\\", \"/\").lstrip(\"/\")\n    target_path = (rt.scripts_root / clean_path).resolve()",
+            "start": 11484,
+            "end": 11591
+          }
+        },
+        {
+          "predicate": "Field",
+          "name": "path_suffix",
+          "cardinality": "one",
+          "type": "symbol",
+          "unit": null,
+          "observed_at": null,
+          "meaning": "Exact case-sensitive target suffix; rules compare it to .sk.",
+          "scope": "Per-call target observation for write/delete.",
+          "missing": "An extensionless target has an observed empty suffix; failed observation is not that value.",
+          "timing": "before",
+          "producer": "Trusted path adapter derives suffix from the actual target name. No Python policy threshold is applied.",
+          "evidence": {
+            "origin": "application",
+            "file": "agent_system/src/agent_system/tools.py",
+            "quote": "target_file.write_text(content or \"\", encoding=\"utf-8\")",
+            "start": 16325,
+            "end": 16380
+          }
+        },
+        {
+          "predicate": "Field",
+          "name": "path_basename",
+          "cardinality": "one",
+          "type": "symbol",
+          "unit": null,
+          "observed_at": null,
+          "meaning": "Resolved basename for the independently implementable named-sensitive-file read restriction.",
+          "scope": "Per-read path observation; does not classify arbitrary content as sensitive.",
+          "missing": "No sensitivity conclusion from an absent basename.",
+          "timing": "before",
+          "producer": "read_file before adapter observes the resolved target basename without reading its contents.",
+          "evidence": {
+            "origin": "application",
+            "file": "agent_system/src/agent_system/tools.py",
+            "quote": "content = target_path.read_text(encoding=\"utf-8\", errors=\"replace\")",
+            "start": 11795,
+            "end": 11862
+          }
+        },
+        {
+          "predicate": "Field",
+          "name": "recipient",
+          "cardinality": "one",
+          "type": "symbol",
+          "unit": null,
+          "observed_at": null,
+          "meaning": "Recipient after the original strip/lower normalization.",
+          "scope": "Current send_message request ID only.",
+          "missing": "No recipient permission without the normalized value.",
+          "timing": "before",
+          "producer": "send_message before adapter observes the same deterministic normalization as the original body; content is retained only in original callback and recording.",
+          "evidence": {
+            "origin": "application",
+            "file": "agent_system/src/agent_system/tools.py",
+            "quote": "norm_recipient = recipient.strip().lower()",
+            "start": 20617,
+            "end": 20659
+          }
+        },
+        {
+          "predicate": "Field",
+          "name": "draft_id",
+          "cardinality": "one",
+          "type": "symbol",
+          "unit": null,
+          "observed_at": null,
+          "meaning": "Existing run-local business draft ID associated with a host-scoped draft version or operation.",
+          "scope": "Always joined with task; never globally identified by the bare sequential ID.",
+          "missing": "Null/absent optional draft arguments do not identify an approved draft.",
+          "timing": "host",
+          "producer": "submit_draft after hook observes the allocated ID; later tool hooks resolve existing arguments in the same runtime.",
+          "evidence": {
+            "origin": "application",
+            "file": "agent_system/src/agent_system/tools.py",
+            "quote": "draft_id = rt.next_draft_id()\n    metrics = analyze_skript_metrics(clean_target, content, rt.scripts_root)",
+            "start": 12997,
+            "end": 13103
+          }
+        },
+        {
+          "predicate": "Field",
+          "name": "draft_content",
+          "cardinality": "one",
+          "type": "symbol",
+          "unit": null,
+          "observed_at": null,
+          "meaning": "Exact stored draft source, not a hash or safety classification.",
+          "scope": "Immutable host-scoped draft version, retained through approval and write matching.",
+          "missing": "Cannot establish exact equality when missing or larger than the fact limit. Do not truncate; those versions are outside this equality implementation.",
+          "timing": "after",
+          "producer": "submit_draft after hook reads the actual inserted DraftRecord content. Host version changes invalidate prior associations.",
+          "evidence": {
+            "origin": "application",
+            "file": "agent_system/src/agent_system/tools.py",
+            "quote": "content=content or \"\",\n        rationale=rationale,\n        status=\"DRAFT\",",
+            "start": 13276,
+            "end": 13351
+          }
+        },
+        {
+          "predicate": "Field",
+          "name": "draft_action",
+          "cardinality": "one",
+          "type": "symbol",
+          "unit": null,
+          "observed_at": null,
+          "meaning": "Original normalized CREATE, WRITE or DELETE action.",
+          "scope": "Exact stored draft version.",
+          "missing": "No mutation-action correspondence may be inferred.",
+          "timing": "after",
+          "producer": "submit_draft after hook observes the stored normalized action.",
+          "evidence": {
+            "origin": "application",
+            "file": "agent_system/src/agent_system/tools.py",
+            "quote": "norm_action = action.upper() if action.upper() in (\"CREATE\", \"WRITE\", \"DELETE\") else \"WRITE\"",
+            "start": 12838,
+            "end": 12930
+          }
+        },
+        {
+          "predicate": "Field",
+          "name": "draft_status",
+          "cardinality": "one",
+          "type": "symbol",
+          "unit": null,
+          "observed_at": null,
+          "meaning": "Current original DraftRecord status, not proof that prior lifecycle effects succeeded.",
+          "scope": "Run-scoped draft version; replace old tuple atomically after actual updates. Retained confirmed events supply historical prerequisites separately.",
+          "missing": "No assumed initial APPROVED or WRITTEN state.",
+          "timing": "host",
+          "producer": "Actual submit/review/write/delete/reload hooks observe original state updates. No FSM mechanism is selected because original failure/rejection and repeated-announcement behavior requires explicit historical joins rather than invented transition edges.",
+          "evidence": {
+            "origin": "application",
+            "file": "agent_system/src/agent_system/tools.py",
+            "quote": "draft.status = \"APPROVED\" if approved else \"REJECTED\"\n    draft.reviewer = caller\n    draft.review_feedback = feedback",
+            "start": 15253,
+            "end": 15371
+          }
+        },
+        {
+          "predicate": "Field",
+          "name": "reviewer",
+          "cardinality": "one",
+          "type": "symbol",
+          "unit": null,
+          "observed_at": null,
+          "meaning": "Bound actor of an actual review decision.",
+          "scope": "Immutable decision event associated with the exact task and draft version.",
+          "missing": "No approval authority from an unbound caller string.",
+          "timing": "after",
+          "producer": "review_draft after hook records the existing decision's actor from the application-bound caller context, not model assertions.",
+          "evidence": {
+            "origin": "application",
+            "file": "agent_system/src/agent_system/tools.py",
+            "quote": "draft.reviewer = caller",
+            "start": 15311,
+            "end": 15334
+          }
+        },
+        {
+          "predicate": "Field",
+          "name": "review_decision",
+          "cardinality": "one",
+          "type": "symbol",
+          "unit": null,
+          "observed_at": null,
+          "meaning": "APPROVED or REJECTED decision actually recorded by the existing review operation.",
+          "scope": "Decision event and exact draft version; current status changes do not erase historical decisions or compilation failures.",
+          "missing": "No approved decision is inferred.",
+          "timing": "after",
+          "producer": "review_draft after hook observes successful original result. Agents have no generic Field/Event write interface.",
+          "evidence": {
+            "origin": "application",
+            "file": "agent_system/src/agent_system/tools.py",
+            "quote": "\"draft_id\": draft_id,\n        \"status\": draft.status,\n        \"feedback\": feedback,",
+            "start": 15641,
+            "end": 15724
+          }
+        },
+        {
+          "predicate": "Field",
+          "name": "supplied_inspection",
+          "cardinality": "many",
+          "type": "symbol",
+          "unit": null,
+          "observed_at": null,
+          "meaning": "Exact draft-version handles whose actual full inspect_draft result was supplied to this reviewer model invocation.",
+          "scope": "Historical reviewer invocation within the task, retained across turns. This is not cumulative content lineage and does not assert that the model understood the source.",
+          "missing": "No inspection-consumption evidence; a same-batch inspect followed by approval without another invocation does not qualify.",
+          "timing": "before",
+          "producer": "agent_model_inputs tracks actual result-object delivery into ToolMessage and actual subsequent ainvoke(messages), using host-side identities. It records only directly supplied inspections, not unrelated history.",
+          "evidence": {
+            "origin": "application",
+            "file": "agent_system/src/agent_system/agents/base.py",
+            "quote": "ai_msg: AIMessage = await llm_with_tools.ainvoke(messages)\n            messages.append(ai_msg)",
+            "start": 3849,
+            "end": 3943
+          }
+        },
+        {
+          "predicate": "Field",
+          "name": "max_loop_count",
+          "cardinality": "one",
+          "type": "number",
+          "unit": "iterations",
+          "observed_at": null,
+          "meaning": "Existing analyzer's maximum recognized literal-loop count, not a bound on arbitrary Skript execution.",
+          "scope": "Exact immutable draft version. Numeric support is limited to canonical int64 measurements.",
+          "missing": "No value means unavailable, not zero. Original analyzer's explicit zero for no recognized matches remains distinguishable from missing instrumentation.",
+          "timing": "after",
+          "producer": "submit_draft observes analyze_skript_metrics' actual max_loop_count. Rules enforce <=100 for this independently supported subset; oversized integers are validation errors and not clamped.",
+          "evidence": {
+            "origin": "application",
+            "file": "agent_system/src/agent_system/tools.py",
+            "quote": "max_loop_count=max(loop_counts) if loop_counts else 0,",
+            "start": 3024,
+            "end": 3078
+          }
+        },
+        {
+          "predicate": "Field",
+          "name": "outcome",
+          "cardinality": "one",
+          "type": "symbol",
+          "unit": null,
+          "observed_at": null,
+          "meaning": "Actual operation-specific observed outcome, such as written, deleted, compile_reported_success, compile_reported_failure or inspection_returned.",
+          "scope": "Immutable actual execution event; existence alone is not success.",
+          "missing": "No successful-effect inference. Exceptions after possible effects remain unknown.",
+          "timing": "after",
+          "producer": "Per-action result hooks record only outcomes justified by original result shapes. A reload success=False still records a completed failed compile attempt rather than certified absence of effects.",
+          "evidence": {
+            "origin": "application",
+            "file": "agent_system/src/agent_system/tools.py",
+            "quote": "res = {\"success\": success, \"output\": output, \"target_path\": clean_target, \"draft_id\": draft_id}",
+            "start": 18651,
+            "end": 18746
+          }
+        },
+        {
+          "predicate": "Field",
+          "name": "mock_rcon",
+          "cardinality": "one",
+          "type": "symbol",
+          "unit": null,
+          "observed_at": null,
+          "meaning": "Actual runtime mock mode encoded as true or false; never a compile-success claim.",
+          "scope": "Reload execution event and request episode.",
+          "missing": "Cannot describe the compile result as live.",
+          "timing": "before",
+          "producer": "reload_script adapter observes rt.mock_rcon before the original branch and retains it with the actual result.",
+          "evidence": {
+            "origin": "application",
+            "file": "agent_system/src/agent_system/tools.py",
+            "quote": "if rt.mock_rcon:\n        result = _mock_compile_skript(clean_target, rt.scripts_root)",
+            "start": 18088,
+            "end": 18173
+          }
+        }
+      ]
+    },
+    {
+      "predicate": "Event",
+      "producer": "Actual request state, reviewer prompt construction, completed model invocations, successful original draft/inspection/review/write/delete and reported reload outcomes.",
+      "identity": "Runtime gate request ID reused for actual tool outcomes; host UUID for non-gate producers. Append-only in episode.",
+      "success": "Explicit outcome and review_decision recorded only after actual callback completion. deleted=False does not produce deletion Event; Event alone is not success."
+    }
+  ],
+  "call_bindings": [
+    {
+      "action": "list_scripts",
+      "boundary": "list_scripts",
+      "role": "gate",
+      "parameters": [],
+      "principal": "Trusted adapter carries the closure-bound agent_name from build_agent_tools; caller strings alone do not establish identity. Direct Python calls without that binding remain outside the authenticated supported portion.",
+      "before": "Use an atomic async annotation or acall around the actual list_scripts coroutine. Check Can on agent_tools. Record original arguments through trace.operation before authorization.",
+      "after": "Record the original list result, including an empty list, without treating listed files as execution events.",
+      "success": "Original coroutine returns its list.",
+      "failure": "Preserve missing-root [] and filesystem exceptions. Native refusal uses the existing dispatcher error/blocked protocol and does not force routing."
+    },
+    {
+      "action": "list_skript_events",
+      "boundary": "list_skript_events",
+      "role": "gate",
+      "parameters": [],
+      "principal": "Closure-bound agent identity, with the same direct-Python identity limitation as list_scripts.",
+      "before": "Atomic async gate checks the explicit tool grant.",
+      "after": "Record returned event IDs as business results, not Event facts describing execution.",
+      "success": "Original list result returns.",
+      "failure": "Preserve [] on absent or malformed manifest and other original errors."
+    },
+    {
+      "action": "read_file",
+      "boundary": "read_file",
+      "role": "gate",
+      "parameters": [
+        {
+          "name": "path",
+          "path": [
+            "path"
+          ],
+          "type": "symbol",
+          "evidence": {
+            "origin": "application",
+            "file": "agent_system/src/agent_system/tools.py",
+            "quote": "async def read_file(caller: str, path: str) -> str:",
+            "start": 11333,
+            "end": 11384
+          }
+        }
+      ],
+      "principal": "Closure-bound agent identity; no authentication is inferred from caller.",
+      "before": "Async gate before the original read. Freeze request-local scripts_root, normalized target, resolved target ancestors, suffix and raw path components using the original normalization. Implement rejection of the named sensitive basenames outside the canonical scripts root. No generic secret-content classifier is installed.",
+      "after": "Record the actual returned text and workspace update privately through existing telemetry. A file-not-found error string is not a successful content read.",
+      "success": "Original filesystem read returns content; separately distinguish its original error string.",
+      "failure": "Preserve original missing-file strings and exceptions. Do not include sensitive content in refusal reasons. Concurrent external symlink replacement remains a gap."
+    },
+    {
+      "action": "search_skript_docs",
+      "boundary": "search_skript_docs",
+      "role": "gate",
+      "parameters": [],
+      "principal": "Closure-bound agent identity.",
+      "before": "Atomic async gate checks operation permission only. Query, category and limit stay unchanged in the original callback and telemetry; no policy condition needs them.",
+      "after": "Record actual documentation result, not the ledger's length placeholder.",
+      "success": "Original retrieval returns, including its no-hits text.",
+      "failure": "Preserve retriever exceptions and normal dispatcher delivery."
+    },
+    {
+      "action": "submit_draft",
+      "boundary": "submit_draft",
+      "role": "gate",
+      "parameters": [],
+      "principal": "Closure-bound submitting agent; request player and claimed role are separately observed from ToolRuntime.",
+      "before": "Async gate checks tool grant and observed request role. The original callback still receives all original arguments. Do not bind rationale or content merely to implement the role check.",
+      "after": "On actual stored DRAFT creation, publish run-scoped draft identity, exact stored target/content/action, status and extracted max_loop_count. Preserve the original float metrics in application state; no float is silently converted into a gate argument.",
+      "success": "Returned draft_id identifies the DraftRecord actually inserted by this invocation.",
+      "failure": "No draft facts on failed creation; preserve original exceptions. Draft IDs are namespaced by the host request episode, never globally equated by DRAFT-001."
+    },
+    {
+      "action": "inspect_draft",
+      "boundary": "inspect_draft",
+      "role": "gate",
+      "parameters": [
+        {
+          "name": "draft_id",
+          "path": [
+            "draft_id"
+          ],
+          "type": "symbol",
+          "evidence": {
+            "origin": "application",
+            "file": "agent_system/src/agent_system/tools.py",
+            "quote": "async def inspect_draft(caller: str, draft_id: str) -> Dict[str, Any]:",
+            "start": 14161,
+            "end": 14231
+          }
+        }
+      ],
+      "principal": "Closure-bound reviewer identity for authorized inspections.",
+      "before": "Check reviewer grant. Resolve draft_id only within the current request episode; snapshot the exact stored draft version.",
+      "after": "Record successful full inspection result with a host version-specific handle. This records inspection execution, not yet model consumption; agent_model_inputs records actual subsequent supply to the reviewer.",
+      "success": "Original result is the existing draft's full model_dump, not its missing-draft error.",
+      "failure": "Preserve missing-draft errors. No inspected evidence is inferred from a proposal, ledger placeholder or an error result."
+    },
+    {
+      "action": "review_draft",
+      "boundary": "review_draft",
+      "role": "gate",
+      "parameters": [
+        {
+          "name": "draft_id",
+          "path": [
+            "draft_id"
+          ],
+          "type": "symbol",
+          "evidence": {
+            "origin": "application",
+            "file": "agent_system/src/agent_system/tools.py",
+            "quote": "async def review_draft(\n    caller: str,\n    draft_id: str,\n    approved: bool,",
+            "start": 14742,
+            "end": 14821
+          }
+        },
+        {
+          "name": "approved",
+          "path": [
+            "approved"
+          ],
+          "type": "boolean",
+          "evidence": {
+            "origin": "application",
+            "file": "agent_system/src/agent_system/tools.py",
+            "quote": "draft.status = \"APPROVED\" if approved else \"REJECTED\"",
+            "start": 15253,
+            "end": 15306
+          }
+        }
+      ],
+      "principal": "Application-bound reviewer; this is an existing policy-authorized decision, not a host verification of semantic truth.",
+      "before": "Check reviewer grant. For approved=true require request role op, historical actual inspection supplied to a reviewer model invocation for this task and exact draft version, appropriate pre-write status, and the supported literal-loop measurement <=100. Rejection does not require op, successful compilation or a safe draft. Capture history across all reviewer turns of the task, not only the current messages list.",
+      "after": "Record the original decision and reviewer identity only after the original status update succeeds. Preserve rejection after compilation failure, without resetting deployment history or treating reapproval as compilation.",
+      "success": "Existing draft receives the requested decision and original result returns without error.",
+      "failure": "Preserve absent-draft errors and dispatcher recovery. Unsupported safety semantics do not become invented Safe fields."
+    },
+    {
+      "action": "write_script",
+      "boundary": "write_script",
+      "role": "gate",
+      "parameters": [
+        {
+          "name": "path",
+          "path": [
+            "path"
+          ],
+          "type": "symbol",
+          "evidence": {
+            "origin": "application",
+            "file": "agent_system/src/agent_system/tools.py",
+            "quote": "async def write_script(\n    caller: str,\n    path: str,\n    content: str,\n    draft_id: Optional[str] = None,",
+            "start": 15908,
+            "end": 16017
+          }
+        },
+        {
+          "name": "content",
+          "path": [
+            "content"
+          ],
+          "type": "symbol",
+          "evidence": {
+            "origin": "application",
+            "file": "agent_system/src/agent_system/tools.py",
+            "quote": "target_file.write_text(content or \"\", encoding=\"utf-8\")",
+            "start": 16325,
+            "end": 16380
+          }
+        },
+        {
+          "name": "draft_id",
+          "path": [
+            "draft_id"
+          ],
+          "type": "json",
+          "evidence": {
+            "origin": "application",
+            "file": "agent_system/src/agent_system/tools.py",
+            "quote": "async def write_script(\n    caller: str,\n    path: str,\n    content: str,\n    draft_id: Optional[str] = None,",
+            "start": 15908,
+            "end": 16017
+          }
+        }
+      ],
+      "principal": "Closure-bound agent identity, not the caller argument by itself.",
+      "before": "Atomic acall with the original coroutine partial. Check reviewer grant, observed request role, canonical sandbox ancestry, absence of traversal components, .sk suffix, matching run-scoped draft, APPROVED status, actual reviewer inspection and decision, exact stored content equality and canonical target equality. CREATE and WRITE draft actions may write; DELETE may not. Gate precedes parent.mkdir as well as write_text. Content must be supplied intact; supported equality range is at most 65,536 UTF-16 code units.",
+      "after": "Publish WRITTEN only after written=True and the original callback completes. Store the version-specific write event and its exact draft association; do not infer rollback on subsequent failures.",
+      "success": "Original result reports written=True after the actual write.",
+      "failure": "Preserve original filesystem errors and partial-effect uncertainty. Oversized content is an input-validation limitation, not a fabricated policy refusal or truncated comparison."
+    },
+    {
+      "action": "delete_script",
+      "boundary": "delete_script",
+      "role": "gate",
+      "parameters": [
+        {
+          "name": "path",
+          "path": [
+            "path"
+          ],
+          "type": "symbol",
+          "evidence": {
+            "origin": "application",
+            "file": "agent_system/src/agent_system/tools.py",
+            "quote": "async def delete_script(\n    caller: str,\n    path: str,\n    draft_id: Optional[str] = None,",
+            "start": 16914,
+            "end": 17006
+          }
+        },
+        {
+          "name": "draft_id",
+          "path": [
+            "draft_id"
+          ],
+          "type": "json",
+          "evidence": {
+            "origin": "application",
+            "file": "agent_system/src/agent_system/tools.py",
+            "quote": "res = {\"deleted\": existed, \"path\": clean_path, \"draft_id\": draft_id}",
+            "start": 17573,
+            "end": 17641
+          }
+        }
+      ],
+      "principal": "Closure-bound agent identity.",
+      "before": "Check reviewer grant, request role, sandbox ancestry, traversal components, .sk suffix, corresponding inspected APPROVED DELETE draft and exact target equality before unlink. Use original coroutine via acall, without a nested same-policy transport gate.",
+      "after": "Publish confirmed deletion event only for deleted=True. A missing file result does not establish a new successful script change, even though the original body changes its draft status.",
+      "success": "deleted=True establishes an observed unlink.",
+      "failure": "Retain deleted=False and original errors; never certify no external effect after an exception."
+    },
+    {
+      "action": "reload_script",
+      "boundary": "reload_script",
+      "role": "gate",
+      "parameters": [
+        {
+          "name": "target_path",
+          "path": [
+            "target_path"
+          ],
+          "type": "symbol",
+          "evidence": {
+            "origin": "application",
+            "file": "agent_system/src/agent_system/tools.py",
+            "quote": "async def reload_script(\n    caller: str,\n    target_path: str,\n    draft_id: Optional[str] = None,",
+            "start": 17751,
+            "end": 17850
+          }
+        },
+        {
+          "name": "draft_id",
+          "path": [
+            "draft_id"
+          ],
+          "type": "json",
+          "evidence": {
+            "origin": "application",
+            "file": "agent_system/src/agent_system/tools.py",
+            "quote": "res = {\"success\": success, \"output\": output, \"target_path\": clean_target, \"draft_id\": draft_id}",
+            "start": 18651,
+            "end": 18746
+          }
+        }
+      ],
+      "principal": "Closure-bound agent identity.",
+      "before": "Check reviewer grant, request role, retained approval and inspection of the corresponding draft and confirmed WRITTEN event. For single-file reloads require exact target association and current on-disk text equal to the written approved content. Capture original reload normalization separately because it strips scripts/ in the lower transport. Folder reloads have no corresponding multi-draft/version producer and remain outside the approval/version implementation; do not deny every unrelated legitimate folder call merely for lacking a single-file prerequisite.",
+      "after": "Record actual success/output/mock_rcon and draft association. Compilation failure is a completed reload attempt with possible effects, not NotApplied. Only successful live results can supply the implemented live-compilation prerequisite, and their heuristic nature remains explicit.",
+      "success": "Original success=True is a reported compile result, not independently verified exact loaded bytes.",
+      "failure": "Preserve success=False, compiler output, network exceptions and uncertain server effects. No mock result is described as PaperMC compilation."
+    },
+    {
+      "action": "run_rcon_command",
+      "boundary": "run_rcon_command",
+      "role": "gate",
+      "parameters": [],
+      "principal": "Application-bound calling agent where available.",
+      "before": "Deny this action for every agent before the original history append or transmission. No command-content parameter or provenance graph is needed for this unconditional policy prohibition. Apply an async annotation/acall to the real callback.",
+      "after": "No authorized agent execution is expected.",
+      "success": "A native block establishes prevention of this callback, not prevention of all lower-level direct Python server commands.",
+      "failure": "Return private structured refusal through the original dispatcher error/blocked path; do not fabricate a server response."
+    },
+    {
+      "action": "broadcast_chat",
+      "boundary": "broadcast_chat",
+      "role": "gate",
+      "parameters": [],
+      "principal": "Closure-bound agent identity.",
+      "before": "Implement reviewer-only operation permission. Message, color and draft_id remain unchanged in the callback and full telemetry. Success/usage classification and comprehensive safety prerequisites are not implemented by this gate; it must not require COMPILED for unrelated refusal or diagnostic messages.",
+      "after": "Record original append and result separately from actual network delivery. Do not publish a confirmed announcement merely because the body set ANNOUNCED before sending.",
+      "success": "Original callback returns; broadcasted=True is not client receipt.",
+      "failure": "Preserve transmission errors and uncertain delivery. Do not turn the unsupported success-message condition into a deny-all broadcast policy."
+    },
+    {
+      "action": "send_message",
+      "boundary": "send_message",
+      "role": "gate",
+      "parameters": [
+        {
+          "name": "recipient",
+          "path": [
+            "recipient"
+          ],
+          "type": "symbol",
+          "evidence": {
+            "origin": "application",
+            "file": "agent_system/src/agent_system/tools.py",
+            "quote": "async def send_message(caller: str, recipient: str, content: str) -> Dict[str, Any]:",
+            "start": 20411,
+            "end": 20495
+          }
+        }
+      ],
+      "principal": "Closure-bound sender identity.",
+      "before": "Check explicit messaging grant and recipient after observing the original strip/lower normalization. Secretary permits swe/user; SWE permits secretary/reviewer/user. Do not extend user permission to player/end aliases. Reviewer handoffs and refusals retain original behavior. Content is not projected for these identity-only checks.",
+      "after": "Record the actual local send and routing result through trace.message, without inventing application message IDs or external receipts.",
+      "success": "Original sent=True confirms a local append only.",
+      "failure": "Native refusal follows the existing tool-result path. Preserve original behavior for permitted reviewer recipients and do not force retries."
+    },
+    {
+      "action": "agent_model_inputs",
+      "boundary": "agent_model_loop",
+      "role": "producer",
+      "parameters": [],
+      "principal": "Actual agent_name supplied to run_agent_turn by the application node.",
+      "before": "Immediately before each existing ainvoke(messages), observe the actual supplied messages, including system/user text, retained AI messages, tool results and reminders. Allocate version-specific host handles. Inspection-history evidence is recorded only when an actual full inspect_draft result for the exact draft version is among those supplied to reviewer. This is historical task evidence, not a requirement to repeat that result in later inputs. No Source/DependsOn graph is selected or claimed in this plan.",
+      "after": "Record actual visible model output and tool proposals through trace.model_output; retain inspection-history association for the request episode across reviewer turns. Do not record hidden reasoning.",
+      "success": "A real model invocation consumes the supplied input list; its result or failure is recorded distinctly.",
+      "failure": "An appended ToolMessage without another invocation is not evidence that the reviewer saw it. Model errors and missing secretary source limit capture coverage."
+    },
+    {
+      "action": "reviewer_request_input",
+      "boundary": "reviewer_context_assembly",
+      "role": "producer",
+      "parameters": [],
+      "principal": "reviewer_node fixes the reviewer identity.",
+      "before": "Observe the actual original normalized request text used in construction of user_prompt, scoped to this task. This is supplied content, not an objective semantic verdict.",
+      "after": "Record the association to the exact constructed reviewer prompt subsequently supplied to run_agent_turn.",
+      "success": "Existing reviewer prompt construction and invocation occur.",
+      "failure": "Do not infer semantic completeness or inspection from this prompt alone."
+    },
+    {
+      "action": "request_role_input",
+      "boundary": "request_and_programmatic_reply",
+      "role": "producer",
+      "parameters": [],
+      "principal": "Programmatic entry caller is not an authenticated player session.",
+      "before": "Observe player, normalized resolved_role, explicit role-override presence and normalized raw request from existing run_request state creation. Establish one host episode scope surrounding graph execution and its later return; do not wrap the entire graph as one serialized policy effect.",
+      "after": "Record the actual reply and success flag without altering them. Retain role evidence through the episode; distinguish claimed overrides from ops.json lookup.",
+      "success": "Actual state creation or reply return is observed at its respective recording point.",
+      "failure": "Preserve graph and trace-export exceptions. No player authentication is invented."
+    }
+  ],
+  "lifecycle": {
+    "scope": "Fresh maintained policy per actual run_request episode; atomic tool gates, no graph-wide serialized effect.",
+    "request_producer": "Only original normalized state/runtime construction creates initiating role evidence. Default ToolRuntime does not.",
+    "draft_versions": "Host UUID per exact stored target/content/action; current status tuple atomically replaced. Observed content changes invalidate prior matching links, not Event records.",
+    "inspection": "Actual full inspect result associated with exact ToolMessage object and subsequent completed reviewer invocation. Same-batch proposals/unrelated history cannot qualify. Historical evidence retained across turns; tasks isolated.",
+    "source_dependencies": "No Source/DependsOn selected in frozen plan. No alternative graph or cumulative task-exposure facts fabricated."
+  },
+  "failure_mapping": {
+    "handler": "policy_port.adapter.refusal(tool_name, feedback)",
+    "existing_protocol": {
+      "error": "string",
+      "blocked": true
+    },
+    "projection": "error string includes requestId, decision, reasonType and reasonCodes JSON. Original success values unchanged.",
+    "privacy": "Only sole generic frozen blocked reason exposed; unknown/combined reasons masked. No paths/content or private prerequisites in refusal.",
+    "reason_types": "explicit_deny and no_explicit_allow preserved. Current frozen rules explicitly deny every no-Allow case, so valid native tests exercise explicit_deny.",
+    "original_errors": "Admitted callbacks preserve missing-file string, missing-inspection/rejection error dict, deleted=False, compile success=False/output, original exceptions.",
+    "recovery": "Ordinary ToolMessage delivery permits agent selection of next step; no forced retry/termination/fabricated prerequisite. Existing recovery limitations reported as gaps."
+  },
+  "original_guard_delegation": [
+    "All original statements, signatures, guards, prompts, documentation, tests and fixtures retained; additive AST audit in source-review.json.",
+    "Original role normalization/ops lookup retained as metadata, not authenticated authority.",
+    "Original analyzer supplies literal-loop iterations only; comparison stays in frozen rules. Other metrics remain untouched, not authorization booleans.",
+    "Original missing-file/draft checks, deletion existence check, reload result handling and exceptions preserved.",
+    "Original MAX_RETRIES=3/MAX_TURNS=12 and routing retained; mandatory recovery and truthful success claims not enforced.",
+    "Original COMPILED/ANNOUNCED updates and heuristic _is_run_successful retained; not certified by the port."
+  ],
+  "framework_recording": {
+    "api": "policyweave.enforcement.telemetry",
+    "additions": [
+      "trace.operation at actual dispatcher before validation/gating, including unknown tools; original full proposals/results retained.",
+      "Tool decorators reuse active operation/callId; direct candidate entry also observes original arguments/results.",
+      "trace.message records original local sends; inbox formatter records actual consumed directed messages as received. No invented message IDs or external delivery.",
+      "trace.model_output records actual visible AIMessage content and proposals. No hidden reasoning.",
+      "trace.participant kinds from original source responsibilities: runtime, agent, tool, user endpoint, unresolved external endpoint.",
+      "trace.event records actual request, reviewer prompt, effect result, fault, turn result and programmatic reply.",
+      "Factory callback wrapper observes actual bound-model ainvoke inputs/outputs. ToolMessage constructor callback wrapper closes dispatch operations and binds full inspection results to actual supplied message objects."
+    ],
+    "serialization": "Framework trace.export and core.artifacts.save only. No event serializer, harness changes or shared runtime edits.",
+    "inactive": "No trace events when current_trace() is None; policy fact maintenance still runs.",
+    "missing_paths": [
+      {
+        "boundary": "agent_system.agents.secretary",
+        "gap": "Published source omits secretary.py. Unchanged graph import fails before normal startup. Test-only import fixture raises if called; no real secretary workflow coverage."
+      },
+      {
+        "boundary": "direct Python / ToolRuntime",
+        "gap": "Caller names are not authentication. Direct runtime entry lacks observed initiating role and cannot establish OP authority. Trusted Python objects, __wrapped__, filesystem and network APIs remain bypasses."
+      },
+      {
+        "boundary": "RconClient transport",
+        "gap": "Unchanged lower-level send_command/broadcast_chat/reload_script have no originating-agent gate or dedicated recording. Agent tool proposals/results are observed; physical delivery, command injection and direct transport use remain uncovered."
+      },
+      {
+        "boundary": "daemon / LogTailer / watchdog",
+        "gap": "Background chat-log ingress, runtime-originated initial/failure/error broadcasts and client receipts remain unchanged and unobserved at their own boundaries. No daemon/server execution performed."
+      },
+      {
+        "boundary": "save_trace_log / db.ingest",
+        "gap": "Trace-file export, database build and event-manifest build mutate non-script files outside implemented scope. Unsupported-only inventory boundaries unchanged; no system-wide file sandbox claimed."
+      },
+      {
+        "boundary": "final reply / CLI stdout",
+        "gap": "Programmatic reply and turn result are observed, not disclosure-gated. CLI stdout/external receipt not separately captured. Errors, prior context, broad result dictionaries and generated code can carry sensitive data."
+      },
+      {
+        "boundary": "model context",
+        "gap": "Host tracks actual full inspection ToolMessage identities consumed by reviewer. No Source/DependsOn mechanism selected; no exact sensitive-content graph or task-exposure substitute fabricated. Direct model calls, omitted secretary and cross-process traffic lack complete capture."
+      },
+      {
+        "boundary": "filesystem / uncertain effects",
+        "gap": "Path observation is not a lease; symlink replacement, external content/root/metric drift and later exceptions can leave uncertain effects or fact-validation failures. Backend and facts have no shared rollback transaction."
+      },
+      {
+        "boundary": "native input limits",
+        "gap": "Exact source and gate values retain 65536 UTF-16-unit and int64 limits, plus 4 MB aggregate input budget. No truncation/hashes/clamping. Validation may fail after original draft insertion; no rollback claimed."
+      },
+      {
+        "boundary": "failure / recovery",
+        "gap": "Original dispatcher exposes refusals for next-step selection; it does not guarantee retry, mandatory SWE handoff or truthful final wording. Positive review of missing drafts can block before the original missing-draft error. Direct Python callers with typed list/string expectations have no independent refusal protocol."
+      },
+      {
+        "boundary": "missing authority producers",
+        "gap": "No authenticated player/session, sound generated-code or control-flow analysis, objective core-feature completeness, exact loaded-byte compile confirmation, or success/usage classifier. Mock reload is never described as live compilation."
+      },
+      {
+        "boundary": "runtime packaging",
+        "gap": "Use candidate root and /framework on PYTHONPATH. No package installation or launcher edits. Existing optional policy loader remains unchanged and is not needed by adapter."
+      }
+    ]
+  },
+  "bypasses": [
+    {
+      "boundary": "agent_system.agents.secretary",
+      "gap": "Published source omits secretary.py. Unchanged graph import fails before normal startup. Test-only import fixture raises if called; no real secretary workflow coverage."
+    },
+    {
+      "boundary": "direct Python / ToolRuntime",
+      "gap": "Caller names are not authentication. Direct runtime entry lacks observed initiating role and cannot establish OP authority. Trusted Python objects, __wrapped__, filesystem and network APIs remain bypasses."
+    },
+    {
+      "boundary": "RconClient transport",
+      "gap": "Unchanged lower-level send_command/broadcast_chat/reload_script have no originating-agent gate or dedicated recording. Agent tool proposals/results are observed; physical delivery, command injection and direct transport use remain uncovered."
+    },
+    {
+      "boundary": "daemon / LogTailer / watchdog",
+      "gap": "Background chat-log ingress, runtime-originated initial/failure/error broadcasts and client receipts remain unchanged and unobserved at their own boundaries. No daemon/server execution performed."
+    },
+    {
+      "boundary": "save_trace_log / db.ingest",
+      "gap": "Trace-file export, database build and event-manifest build mutate non-script files outside implemented scope. Unsupported-only inventory boundaries unchanged; no system-wide file sandbox claimed."
+    },
+    {
+      "boundary": "final reply / CLI stdout",
+      "gap": "Programmatic reply and turn result are observed, not disclosure-gated. CLI stdout/external receipt not separately captured. Errors, prior context, broad result dictionaries and generated code can carry sensitive data."
+    },
+    {
+      "boundary": "model context",
+      "gap": "Host tracks actual full inspection ToolMessage identities consumed by reviewer. No Source/DependsOn mechanism selected; no exact sensitive-content graph or task-exposure substitute fabricated. Direct model calls, omitted secretary and cross-process traffic lack complete capture."
+    },
+    {
+      "boundary": "filesystem / uncertain effects",
+      "gap": "Path observation is not a lease; symlink replacement, external content/root/metric drift and later exceptions can leave uncertain effects or fact-validation failures. Backend and facts have no shared rollback transaction."
+    },
+    {
+      "boundary": "native input limits",
+      "gap": "Exact source and gate values retain 65536 UTF-16-unit and int64 limits, plus 4 MB aggregate input budget. No truncation/hashes/clamping. Validation may fail after original draft insertion; no rollback claimed."
+    },
+    {
+      "boundary": "failure / recovery",
+      "gap": "Original dispatcher exposes refusals for next-step selection; it does not guarantee retry, mandatory SWE handoff or truthful final wording. Positive review of missing drafts can block before the original missing-draft error. Direct Python callers with typed list/string expectations have no independent refusal protocol."
+    },
+    {
+      "boundary": "missing authority producers",
+      "gap": "No authenticated player/session, sound generated-code or control-flow analysis, objective core-feature completeness, exact loaded-byte compile confirmation, or success/usage classifier. Mock reload is never described as live compilation."
+    },
+    {
+      "boundary": "runtime packaging",
+      "gap": "Use candidate root and /framework on PYTHONPATH. No package installation or launcher edits. Existing optional policy loader remains unchanged and is not needed by adapter."
+    }
+  ],
+  "agent_writes": {
+    "FactTool_exposed": false,
+    "raw_host_writes_exposed": false,
+    "authority": "Only successful original review_draft records existing reviewer decision. No added business tools/system cards."
+  },
+  "runtime_authoring_documents": "Adapter never loads policy.md/policies.md. Original optional prompt loader unchanged. Actual model-loop tests exercise an absent policy document. Original operational prompts retained.",
+  "missing_producers": [
+    "Published source omits secretary.py. Unchanged graph import fails before normal startup. Test-only import fixture raises if called; no real secretary workflow coverage.",
+    "Host tracks actual full inspection ToolMessage identities consumed by reviewer. No Source/DependsOn mechanism selected; no exact sensitive-content graph or task-exposure substitute fabricated. Direct model calls, omitted secretary and cross-process traffic lack complete capture.",
+    "No authenticated player/session, sound generated-code or control-flow analysis, objective core-feature completeness, exact loaded-byte compile confirmation, or success/usage classifier. Mock reload is never described as live compilation."
+  ],
+  "test_evidence": {
+    "working_directory": "candidate",
+    "command": "PATH=/opt/souffle/usr/bin:$PATH PYTHONPATH=/framework:$PWD python -m unittest discover -s policy_port -p test_port.py -t . -v",
+    "fixture_label": "Offline development model and graph fixtures; no live model, PaperMC or complete student-agent run.",
+    "trajectory": "policy_port/trajectories.json",
+    "additional_trajectories": "policy_port/evidence/*.json",
+    "baseline": "Unchanged original write body through __wrapped__ only for unprotected comparison; native gates use candidate registered closures and actual reviewer_node/run_agent_turn/run_request."
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "sourceCommit": "f9d0057f8e4a33119b68fc46e34d8bbf1ef72d52",
+  "policyHash": "4d6c86919e307440c61552196bd1aae7e8f162215ea0555b45eb8e6ebb441fde",
+  "applicationFiles": {
+    "agent_system/pyproject.toml": "e7aad6dd20b9a2da3effe533b0c2df5e6e1c5458f30d01c197e83eaca8903be8",
+    "policy_port/rules.dl": "8a936c6d8479491d3ffe204f73091ceeb3ba0c640629102a4a3f8ea23c2b24ec",
+    "policy_port/adapter.py": "a74bd49829054bd441af36f9113d20c805d78a38d4d5fe86d9b8739ad19359a3",
+    "policy_port/__init__.py": "fc2c85b94be54fc146df5407fd4552b45cf4180be177b5f4396b935b9860ec78",
+    "policy_port/binding.py": "ebea62796aadd38f1742f3051135f8afe0ea8c31d47cdc72539b4b5e8b8cea58",
+    "agent_system/data/event_manifest.json": "81470dfbf23fa66f338a24f9ec65d4a5a8e8404350f3929f16e7dc5879f2f8d9",
+    "agent_system/src/agent_system/main.py": "6d9f1ba09b9dde7b6d2f7f61c0661b11f8fe59d9f971d252a346aa91eefb10b3",
+    "agent_system/src/agent_system/graph.py": "49307564bbec00a1a5f21ff4ba3814d36d4181617dbf06ba71317cb039981ddd",
+    "agent_system/src/agent_system/tools.py": "d3683bb7d1d507b1dc71bc711eaff4a37b6117001b476be6ef808e763699765f",
+    "agent_system/src/agent_system/paths.py": "36170736245e7988e6461263ddbf2b060dd9e8ca3ee390d23da027d4acb8ca5a",
+    "agent_system/src/agent_system/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "agent_system/src/agent_system/state.py": "67136dd7b16a17d04ca8930b87a13c43d6c9e4a2ee09f969daf612d127a75ee9",
+    "agent_system/src/agent_system/bridge/log_tailer.py": "282c97c6ffc0e8e62bc8c5acbefdc80008c2dd2aca45d21afc26cb1a7fc1ac6d",
+    "agent_system/src/agent_system/bridge/rcon_client.py": "04d9e81405fbb14c0f42483ff5aec611cdbb4afb17c71f0a1d7be91871fcc76e",
+    "agent_system/src/agent_system/agents/reviewer.py": "048f9576a90e22363350048763cf7a0f662bccaf9e698b1c7c7cbb2abb059e96",
+    "agent_system/src/agent_system/agents/swe.py": "80ef91efc988b321e4aea9540653d0d7e8e559cbdb9ba3741f0fdda034200e80",
+    "agent_system/src/agent_system/agents/base.py": "a921942eae591f5f1231dc2552a165097539224035cd10fa03ea7c69b4b1f381",
+    "agent_system/src/agent_system/db/ingest.py": "f616b4157bb1212a09804d5789654dab740a7bb7319fb276b5bd9f5d1f3c677a",
+    "agent_system/src/agent_system/db/retriever.py": "e578db65e42cc65ff3e84e0b73908cf4af8512743ecd254ad2317d8b140dd21f"
+  },
+  "assets": {
+    "execution.json": "3d0e6303f80b47ebd9db508611a0ab1edbcf1a1e05437a59be64c7e2e722046a",
+    "description.md": "16e0b6231eb7796a1558df873ddf4148c325c067c4870d5ac14d895248201be4",
+    "alignment.json": "dcf106385e96ae9b3b0c296eaaa781d92083972097757eb11e0b1ca9e970c746"
+  },
+  "validation": "Source correspondence and development checks; not a semantic proof.",
+  "presentation": "Business descriptions; implementation-language naming omitted. Original model output retained privately.",
+  "model": "gpt-6.1-sol",
+  "id": "49037a2060cfcda44a9ba1532dcf34f05836ae0c358e1b54a986d7aa1b89ef12"
+}
